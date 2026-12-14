@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spinner — Wheel of Names</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.phone{width:100%;max-width:414px;min-height:100vh;background:#222329;box-shadow:0 0 36px rgba(0,0,0,.65);overflow-x:hidden;position:relative}
+.browser{padding:10px 12px 10px}
+.searchbar{height:52px;border:2px solid #484b54;background:#34363f;border-radius:50px;display:flex;align-items:center;padding:0 14px;gap:10px}
+.glogo{width:26px;height:26px;display:grid;place-items:center;flex:0 0 26px}
+.glogo svg{width:21px;height:21px;display:block}
+.query{font-size:18px;font-weight:400;flex:1;color:#e8eaed}
+.cross{font-size:24px;font-weight:300;color:#c5c7d0;line-height:1;cursor:pointer;user-select:none}
+.avatar{background:#ef6c00;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:500;color:#fff;cursor:pointer;user-select:none}
+.toolbar{height:56px;border-top:7px solid #191a1e;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;font-weight:400;color:#e8eaed;background:#222329}
+.sizeWrap{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.sizeWrap select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;background:#34363f;color:#e8eaed}
+.toolbarRight{display:flex;align-items:center;gap:8px;font-size:14px}
+.switch{height:18px;width:34px;border-radius:18px;background:#686970;position:relative;border:none;cursor:pointer;padding:0;flex:0 0 34px}
+.switch:before{content:"";position:absolute;width:22px;height:22px;top:-2px;left:-2px;background:#ffffff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.switch.on:before{transform:translateX(16px)}
+.stage{height:252px;background:#00b9aa;position:relative;display:flex;align-items:center;justify-content:center}
+.share{position:absolute;right:14px;top:12px;width:28px;height:28px;color:#124b47;display:grid;place-items:center;cursor:pointer;user-select:none}
+.share svg{width:22px;height:22px;display:block}
+.wrap{width:218px;aspect-ratio:1;position:relative}
+.pointer{position:absolute;z-index:8;top:-1px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:16px solid #ffcf00}
+.wheel{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,255,255,.28);box-shadow:0 3px 6px rgba(0,75,69,.32);will-change:transform;cursor:grab;touch-action:none;user-select:none}
+.number{position:absolute;min-width:18px;height:16px;left:50%;top:50%;display:grid;place-items:center;text-align:center;line-height:1;font-weight:840;font-size:11.78px;color:#075a58;z-index:6;pointer-events:none;white-space:nowrap;transform-origin:center center}
+.number.win{color:#ffffff;z-index:9;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+.number.win.on-white{color:#0b5552;text-shadow:none}
+.flash{position:absolute;inset:0;border-radius:50%;opacity:0;z-index:4;pointer-events:none}
+.hub{position:absolute;width:11px;height:11px;background:#078d80;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7}
+.spin{height:42px;display:grid;place-items:center;border-bottom:2px solid #484950;font-size:15px;font-weight:500;letter-spacing:.3px;color:#ffffff;cursor:pointer;user-select:none;background:#222329}
+.spin:active{background:#34353a}
+.tabs{height:58px;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;border-bottom:2px solid #484950;color:#a5a5ad;font-size:13px;font-weight:500;background:#222329}
+.tabs span{cursor:pointer;user-select:none;height:100%;display:grid;place-items:center}
+.tabs .active{color:#e5e5eb;position:relative}
+.tabs .active:after{content:"";position:absolute;width:76px;height:5px;border-radius:6px 6px 0 0;background:#eee;bottom:0;left:50%;transform:translateX(-50%)}
+.cards{padding:14px 12px 20px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;background:#222329}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:0 0 132px;border:2px solid #53555c;border-radius:14px;overflow:hidden;background:#24252b;cursor:pointer}
+.art{height:128px;display:grid;place-items:center;background:#e1e9f5;overflow:hidden}
+.art svg{width:100%;height:100%}
+.cardname{font-size:14px;font-weight:400;color:#d3d3da;padding:10px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Realistic Mobile SERP Feed */
+.below-feed{border-top:7px solid #191a1e;background:#141518;color:#e8eaed;padding-bottom:28px}
+.filter-row{display:flex;align-items:center;gap:8px;padding:10px 12px 10px;overflow-x:auto;scrollbar-width:none;background:#222329;border-top:7px solid #191a1e}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{flex:0 0 auto;height:38px;padding:0 12px;border-radius:12px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:13px;font-weight:400;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.pill-chip{flex:0 0 auto;height:38px;padding:0 16px;border-radius:12px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:14px;font-weight:400;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.pill-chip.active{background:#2d3038;border-color:#4b505c;font-weight:500}
+.pill-btn{width:100%;height:48px;border-radius:999px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:15px;font-weight:400;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.pill-btn svg{transition:transform .2s}
+.show-less-wrap{padding:12px 14px 10px}
+.feedback-align{text-align:right;padding:6px 14px 14px;font-size:12px;font-weight:400;color:#9aa0a6;letter-spacing:.1px;cursor:pointer}
+
+.serp-block{padding:15px 14px;border-top:1px solid #23252a}
+.serp-top{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.serp-icon{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px;display:grid;place-items:center;background:#25272d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.serp-icon svg{width:100%;height:100%;display:block}
+.serp-site{min-width:0;flex:1}
+.serp-sitename{font-size:14px;color:#e8eaed;line-height:1.25;font-weight:400}
+.serp-url{font-size:12px;font-weight:400;color:#bdc1c6;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serp-dots{color:#9aa0a6;font-size:18px;font-weight:400;letter-spacing:1px;padding:0 4px;line-height:1}
+.serp-title{font-size:20px;line-height:1.3;color:#8ab4f8;text-decoration:none;display:block;margin-bottom:8px;font-weight:400}
+.serp-snippet{font-size:14px;font-weight:400;line-height:1.54;color:#bdc1c6;margin:0}
+.serp-row-with-thumb{display:flex;align-items:flex-start;gap:14px}
+.serp-thumb-box{width:96px;height:96px;border-radius:12px;background:#ffffff;flex:0 0 96px;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.serp-thumb-box svg{width:100%;height:100%;display:block}
+.serp-rating{font-size:13px;font-weight:400;color:#9aa0a6;margin-top:8px;line-height:1.4}
+.serp-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px}
+.serp-chips::-webkit-scrollbar{display:none}
+.serp-subchip{flex:0 0 auto;padding:9px 15px;border-radius:999px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:13px;font-weight:400;white-space:nowrap;cursor:pointer}
+
+.ai-overview{padding:15px 14px 12px;border-top:1px solid #23252a}
+.ai-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ai-title-wrap{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:400;color:#e8eaed}
+.ai-audio{width:34px;height:34px;border-radius:50%;background:#26282e;display:grid;place-items:center;color:#e8eaed;cursor:pointer}
+.ai-text{font-size:15px;font-weight:400;line-height:1.6;color:#e8eaed;margin:0 0 14px}
+.ai-hl{background:#23334e;color:#f3f7ff;padding:1px 3px;border-radius:2px}
+.ai-cite{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;background:#282a30;color:#d2d6dc;font-size:12px;font-weight:500;vertical-align:middle}
+.ai-subhead{font-size:18px;font-weight:400;color:#e8eaed;margin:14px 0 10px}
+.ai-bullet{display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:400;line-height:1.55;color:#bdc1c6;margin-bottom:10px}
+.ai-bullet strong{color:#e8eaed;font-weight:500}
+.ai-dot{width:5px;height:5px;border-radius:50%;background:#e8eaed;margin-top:9px;flex:0 0 5px}
+.ai-more{margin-top:8px}
+.ai-collapsible.collapsed{display:none}
+
+.prod-section{padding:15px 14px 18px;border-top:1px solid #23252a}
+.prod-heading{font-size:20px;font-weight:400;color:#e8eaed;margin:0 0 12px}
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod-card{border:1px solid #30333a;border-radius:16px;overflow:hidden;background:#1c1d22;display:flex;flex-direction:column}
+.prod-img{height:168px;background:#ffffff;display:grid;place-items:center;overflow:hidden}
+.prod-img svg{width:100%;height:100%;display:block}
+.prod-body{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.prod-title{font-size:14px;line-height:1.35;color:#e8eaed;font-weight:400}
+.prod-price{font-size:15px;font-weight:500;color:#e8eaed;margin-top:2px}
+.prod-strike{text-decoration:line-through;color:#9aa0a6;font-weight:400;margin-left:3px}
+.prod-store{font-size:12px;font-weight:400;color:#bdc1c6;display:flex;align-items:flex-start;gap:7px;margin-top:6px;line-height:1.3}
+.store-badge{width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;font-size:11px;font-weight:500;flex:0 0 18px;margin-top:1px}
+
+.img-pack{padding:15px 14px 18px;border-top:1px solid #23252a}
+.img-pack-head{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:400;color:#e8eaed;margin-bottom:12px;cursor:pointer;user-select:none}
+.img-pack-head svg{transition:transform .2s}
+.img-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.img-grid-2.collapsed{display:none}
+.img-tile-wrap{display:flex;flex-direction:column;gap:6px}
+.img-tile{height:212px;border-radius:16px;background:#e4e6ea;overflow:hidden;display:grid;place-items:center}
+.img-tile svg{width:100%;height:100%;display:block}
+.img-cap-title{font-size:13px;font-weight:400;line-height:1.35;color:#e8eaed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.img-cap-sub{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:400;color:#9aa0a6}
+.img-cap-left{display:flex;align-items:center;gap:6px;min-width:0}
+.img-cap-left span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more-imgs-btn{margin-top:14px}
+
+.pas-section{padding:16px 14px;border-top:1px solid #23252a}
+.pas-title{font-size:20px;font-weight:400;color:#e8eaed;margin:0 0 10px}
+.pas-item{display:flex;align-items:center;justify-content:space-between;padding:15px 2px;border-bottom:1px solid #25272d;font-size:16px;font-weight:400;color:#e8eaed;cursor:pointer}
+.pas-item strong{font-weight:500}
+
+.extra-results{display:none}
+.extra-results.open{display:block}
+
+.footer-meta{padding:16px 14px 22px;border-top:1px solid #23252a;text-align:center;color:#9aa0a6;font-size:13px;font-weight:400}
+.footer-meta .links{margin-bottom:14px}
+.footer-meta a{color:#8ab4f8;text-decoration:none}
+.footer-meta .country{font-size:15px;color:#bdc1c6;margin-bottom:12px}
+.footer-meta .loc{display:flex;align-items:center;justify-content:center;gap:6px;color:#bdc1c6;margin-bottom:10px}
+.loc-dot{width:8px;height:8px;border-radius:50%;background:#4285f4;display:inline-block}
+.footer-meta .feedback-link{margin-top:16px;font-size:12px;color:#9aa0a6;cursor:pointer}
+
+/* Account Sheet Overlay (3rd pic) */
+.acct-sheet{position:fixed;inset:0;z-index:50;background:#1e1f24;color:#e8eaed;display:none;justify-content:center;overflow-y:auto}
+.acct-sheet.open{display:flex}
+.acct-inner{width:100%;max-width:414px;min-height:100vh;background:#1e1f24;padding:14px 16px 32px}
+.acct-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.acct-close{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#e8eaed;cursor:pointer;user-select:none}
+.acct-top-actions{display:flex;align-items:center;gap:8px;background:#2b2c32;padding:5px 10px;border-radius:999px}
+.acct-icon-btn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#e8eaed;cursor:pointer;user-select:none}
+.acct-profile-box{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:20px}
+.acct-ava-wrap{position:relative;width:82px;height:82px;margin-bottom:12px}
+.acct-ava{width:82px;height:82px;border-radius:50%;background:#ef6c00;color:#fff;font-size:40px;font-weight:400;display:grid;place-items:center}
+.acct-edit-badge{position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;background:#2b2c32;border:2px solid #1e1f24;color:#e8eaed;display:grid;place-items:center;font-size:13px}
+.acct-name{font-size:22px;font-weight:400;color:#e8eaed;line-height:1.25}
+.acct-email{font-size:14px;color:#c4c7c5;margin-top:4px;display:inline-flex;align-items:center;gap:6px}
+.acct-pill-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.acct-pill-btn{height:44px;border-radius:999px;border:1px solid #444746;background:transparent;color:#e8eaed;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.acct-promo-card{background:#2b2c32;border-radius:20px;padding:18px;margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.acct-promo-title{font-size:18px;font-weight:500;color:#e8eaed;margin:0 0 6px}
+.acct-promo-desc{font-size:14px;line-height:1.45;color:#c4c7c5;margin:0 0 16px}
+.acct-promo-btns{display:flex;gap:10px;flex-wrap:wrap}
+.acct-btn-outline{height:40px;padding:0 16px;border-radius:999px;border:1px solid #5f6368;background:transparent;color:#a8c7fa;font-size:14px;font-weight:500;cursor:pointer}
+.acct-btn-filled{height:40px;padding:0 18px;border-radius:999px;border:none;background:#a8c7fa;color:#062e6f;font-size:14px;font-weight:500;cursor:pointer}
+.acct-sec-head{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:400;color:#e8eaed;margin:18px 0 12px}
+.acct-saves-row{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.acct-save-card{width:136px;border-radius:16px;overflow:hidden;background:#2b2c32;flex:0 0 auto}
+.acct-save-thumb{height:106px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.acct-save-cap{padding:10px 12px}
+.acct-save-t{font-size:14px;color:#e8eaed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-save-s{font-size:12px;color:#c4c7c5;margin-top:2px}
+.acct-view-all{width:46px;height:46px;border-radius:50%;background:#2b2c32;color:#e8eaed;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.acct-hist-item{background:#2b2c32;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer}
+.acct-hist-g{width:28px;height:28px;display:grid;place-items:center;flex:0 0 28px}
+.acct-hist-q{font-size:16px;color:#e8eaed;line-height:1.3}
+.acct-hist-m{font-size:13px;color:#c4c7c5;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="browser">
+    <form class="searchbar" id="googleSearchForm" action="https://www.google.com/search" method="get">
+      <span class="glogo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+      </span>
+      <input class="query" id="searchQuery" name="q" type="text" value="spinner" aria-label="Search query" style="background:transparent;border:none;outline:none;width:100%">
+      <span class="cross" id="clearQueryBtn" title="Reset query">×</span>
+      <span style="height:28px;border-left:2px solid #555"></span>
+      <span class="avatar" id="avatarBtn" title="Account">R</span>
+    </form>
+  </div>
+
+  <!-- Filter chips row moved up -->
+  <div class="filter-row" aria-label="Search filters">
+    <button class="filter-btn" type="button" aria-label="Filters">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/><circle cx="6" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>
+      </svg>
+    </button>
+    <span class="pill-chip">Fidget Spinner</span>
+    <span class="pill-chip" id="metalChip">Metal</span>
+    <span class="pill-chip">Plastic</span>
+    <span class="pill-chip">LED</span>
+    <span class="pill-chip">Glow</span>
+  </div>
+
+  <div class="toolbar">
+    <label class="sizeWrap">
+      <span>Wheel size ▾</span>
+      <select id="size" aria-label="Wheel size"></select>
+    </label>
+    <div class="toolbarRight">
+      <span>Number</span>
+      <button class="switch" id="modeBtn" type="button" aria-label="Toggle Number and Fidget mode"></button>
+      <span>Fidget</span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="share" id="shareBtn" title="Share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>
+      </svg>
+    </div>
+    <div class="wrap">
+      <div class="pointer"></div>
+      <div class="wheel" id="wheel">
+        <div class="flash" id="flash"></div>
+        <div class="hub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spin" id="spin">SPIN</div>
+  <div class="tabs">
+    <span id="tabGames">GAMES AND TOYS</span>
+    <span id="tabTools" class="active">TOOLS</span>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <div class="below-feed" id="belowFeed">
+    <!-- Show less pill button -->
+    <div class="show-less-wrap">
+      <button class="pill-btn" id="toggleOverviewBtn" type="button">
+        <span>Show less</span>
+        <svg id="toggleOverviewIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+      <div class="feedback-align">Feedback</div>
+    </div>
+
+    <!-- SpinTheWheel SERP result -->
+    <div class="serp-block">
+      <div class="serp-top">
+        <div class="serp-icon">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="19" fill="#18191e"/>
+            <path d="M20 20 L20 2.5 A17.5 17.5 0 0 1 35.1 11.2 Z" fill="#ea4335"/>
+            <path d="M20 20 L35.1 11.2 A17.5 17.5 0 0 1 35.1 28.8 Z" fill="#fbbc05"/>
+            <path d="M20 20 L35.1 28.8 A17.5 17.5 0 0 1 20 37.5 Z" fill="#34a853"/>
+            <path d="M20 20 L20 37.5 A17.5 17.5 0 0 1 4.9 28.8 Z" fill="#4285f4"/>
+            <path d="M20 20 L4.9 28.8 A17.5 17.5 0 0 1 4.9 11.2 Z" fill="#9c27b0"/>
+            <path d="M20 20 L4.9 11.2 A17.5 17.5 0 0 1 20 2.5 Z" fill="#ff6d00"/>
+            <circle cx="20" cy="20" r="5.5" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="serp-site">
+          <div class="serp-sitename">SpinTheWheel</div>
+          <div class="serp-url">https://spinthewheel.io</div>
+        </div>
+        <div class="serp-dots">⋮</div>
+      </div>
+      <a class="serp-title" href="#belowFeed">Spin the Wheel – Free Wheel Spinner &amp; Random Wheel Generator | Custom ...</a>
+      <p class="serp-snippet">Spin the Wheel is a free random picker that lets you create, save and spin one or multiple custom wheels on one page. Add your own entries, apply themes and ...</p>
+    </div>
+
+    <!-- AI Overview block -->
+    <div class="ai-overview" id="aiOverviewBox">
+      <div class="ai-header">
+        <div class="ai-title-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="sparkG" x1="0" y1="0" x2="24" y2="24">
+                <stop offset="0%" stop-color="#4285f4"/><stop offset="50%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="url(#sparkG)"/>
+          </svg>
+          <span>AI Overview</span>
+        </div>
+        <div class="ai-audio" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          </svg>
+        </div>
+      </div>
+      <div id="aiOverviewBody" class="ai-collapsible">
+        <p class="ai-text">
+          A spinner is <span class="ai-hl">any person, device, or object that spins</span>
+          <span class="ai-hl">or rotates</span>—most commonly a handheld fidget toy, a 360-degree wheeled suitcase, or a spinning wheel used for games and random picks.
+          <span class="ai-cite"><span style="font-family:Georgia,serif;font-weight:500">W</span> Wikipedia</span> <span class="ai-cite">+3</span>
+        </p>
+        <div class="ai-subhead">Common Meanings</div>
+        <div class="ai-bullet">
+          <span class="ai-dot"></span>
+          <div><strong>Fidget spinner:</strong> A small toy with a central bearing and weighted lobes that rotate when flicked. People use them to keep their hands busy or pass time. <span class="ai-cite">+2</span></div>
+        </div>
+        <div id="aiExtraBullets" class="ai-collapsible collapsed">
+          <div class="ai-bullet">
+            <span class="ai-dot"></span>
+            <div><strong>Wheel spinner:</strong> A digital or physical rotating wheel divided into segments, used for random selection, raffles, and classroom games.</div>
+          </div>
+          <div class="ai-bullet">
+            <span class="ai-dot"></span>
+            <div><strong>Spinner luggage:</strong> A suitcase equipped with four multi-directional wheels that rotate 360 degrees for effortless upright rolling.</div>
+          </div>
+        </div>
+        <div class="ai-more">
+          <button class="pill-btn" id="showMoreAiBtn" type="button">
+            <span>Show more</span>
+            <svg id="showMoreAiIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+        <div class="feedback-align">Feedback</div>
+      </div>
+    </div>
+
+    <!-- Popular products carousel/grid -->
+    <div class="prod-section">
+      <h3 class="prod-heading">Popular products</h3>
+      <div class="prod-grid">
+        <!-- 1. King Krab Fidget Spinner -->
+        <div class="prod-card">
+          <div class="prod-img">
+            <svg viewBox="0 0 200 185">
+              <defs>
+                <radialGradient id="yelBody" cx="45%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#ffe93b"/><stop offset="65%" stop-color="#ffd000"/><stop offset="100%" stop-color="#dca600"/>
+                </radialGradient>
+                <radialGradient id="capWhite" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#ffffff"/><stop offset="75%" stop-color="#eceff1"/><stop offset="100%" stop-color="#cfd8dc"/>
+                </radialGradient>
+              </defs>
+              <rect width="200" height="185" fill="#fff"/>
+              <ellipse cx="100" cy="166" rx="54" ry="8" fill="rgba(0,0,0,.09)"/>
+              <path d="M100 22C122 22 134 45 124 72L158 98C174 114 164 146 138 150C115 154 104 134 100 120C96 134 85 154 62 150C36 146 26 114 42 98L76 72C66 45 78 22 100 22Z" fill="url(#yelBody)" stroke="#c79400" stroke-width="1.5"/>
+              <g transform="translate(100,48)"><circle r="21" fill="#18191c"/><circle r="16" fill="#37474f"/><circle r="11" fill="none" stroke="#90a4ae" stroke-width="2" stroke-dasharray="4 3"/><circle r="5.5" fill="#cfd8dc"/></g>
+              <g transform="translate(138,122)"><circle r="21" fill="#18191c"/><circle r="16" fill="#37474f"/><circle r="11" fill="none" stroke="#90a4ae" stroke-width="2" stroke-dasharray="4 3"/><circle r="5.5" fill="#cfd8dc"/></g>
+              <g transform="translate(62,122)"><circle r="21" fill="#18191c"/><circle r="16" fill="#37474f"/><circle r="11" fill="none" stroke="#90a4ae" stroke-width="2" stroke-dasharray="4 3"/><circle r="5.5" fill="#cfd8dc"/></g>
+              <g transform="translate(100,96)"><circle r="22" fill="#e0e0e0" stroke="#bdbdbd" stroke-width="1.5"/><circle r="17" fill="url(#capWhite)"/><circle r="12" fill="none" stroke="#e0e0e0" stroke-width="1"/></g>
+            </svg>
+          </div>
+          <div class="prod-body">
+            <div class="prod-title">King Krab Fidget Spinner</div>
+            <div class="prod-price">₹129</div>
+            <div class="prod-store"><span class="store-badge" style="background:#f8cb46;color:#1b5e20">b</span><span>blinkit.com</span></div>
+          </div>
+        </div>
+
+        <!-- 2. Parshvgroups Metal Spinner Big -->
+        <div class="prod-card">
+          <div class="prod-img">
+            <svg viewBox="0 0 200 185">
+              <defs>
+                <linearGradient id="grnMetal" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#66bb6a"/><stop offset="45%" stop-color="#2e7d32"/><stop offset="100%" stop-color="#1b5e20"/>
+                </linearGradient>
+                <linearGradient id="chromeRing" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#b0bec5"/><stop offset="100%" stop-color="#546e7a"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="185" fill="#fff"/>
+              <ellipse cx="100" cy="166" rx="58" ry="8" fill="rgba(0,0,0,.1)"/>
+              <circle cx="100" cy="92" r="58" fill="url(#grnMetal)" stroke="#144918" stroke-width="2"/>
+              <circle cx="100" cy="92" r="46" fill="none" stroke="#81c784" stroke-width="1.5" opacity=".7"/>
+              <g transform="translate(100,34)"><circle r="13" fill="url(#chromeRing)"/><circle r="8.5" fill="#263238"/><circle r="4.5" fill="#cfd8dc"/></g>
+              <g transform="translate(155,74)"><circle r="13" fill="url(#chromeRing)"/><circle r="8.5" fill="#263238"/><circle r="4.5" fill="#cfd8dc"/></g>
+              <g transform="translate(134,139)"><circle r="13" fill="url(#chromeRing)"/><circle r="8.5" fill="#263238"/><circle r="4.5" fill="#cfd8dc"/></g>
+              <g transform="translate(66,139)"><circle r="13" fill="url(#chromeRing)"/><circle r="8.5" fill="#263238"/><circle r="4.5" fill="#cfd8dc"/></g>
+              <g transform="translate(45,74)"><circle r="13" fill="url(#chromeRing)"/><circle r="8.5" fill="#263238"/><circle r="4.5" fill="#cfd8dc"/></g>
+              <circle cx="100" cy="92" r="22" fill="url(#chromeRing)"/><circle cx="100" cy="92" r="17" fill="#2e7d32"/><circle cx="100" cy="92" r="8" fill="#a5d6a7"/>
+            </svg>
+          </div>
+          <div class="prod-body">
+            <div class="prod-title">Parshvgroups Metal Spinner Big</div>
+            <div class="prod-price">₹124</div>
+            <div style="font-size:12px;color:#bdc1c6">61% off <span class="prod-strike">₹314</span></div>
+            <div class="prod-store"><span class="store-badge" style="background:#ffe500;color:#2874f0">f</span><span>Flipkart<br>and 5+ stores</span></div>
+          </div>
+        </div>
+
+        <!-- 3. Mozu Bazaar Shield Spinner -->
+        <div class="prod-card">
+          <div class="prod-img">
+            <svg viewBox="0 0 200 185">
+              <defs>
+                <radialGradient id="redShield" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#ff5252"/><stop offset="65%" stop-color="#d32f2f"/><stop offset="100%" stop-color="#7f0000"/>
+                </radialGradient>
+                <linearGradient id="brushedSilver" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f5f5f5"/><stop offset="50%" stop-color="#bdbdbd"/><stop offset="100%" stop-color="#757575"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="185" fill="#fff"/>
+              <ellipse cx="100" cy="166" rx="56" ry="8" fill="rgba(0,0,0,.1)"/>
+              <circle cx="100" cy="92" r="58" fill="url(#redShield)"/>
+              <circle cx="100" cy="92" r="47" fill="none" stroke="url(#brushedSilver)" stroke-width="6"/>
+              <circle cx="100" cy="92" r="36" fill="url(#redShield)"/>
+              <polygon points="100,58 108,81 133,81 113,96 121,120 100,105 79,120 87,96 67,81 92,81" fill="#1e88e5" stroke="#eceff1" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="prod-body">
+            <div class="prod-title">Mozu Bazaar High-quality Metal Spinner...</div>
+            <div class="prod-price">₹172</div>
+            <div style="font-size:12px;color:#bdc1c6">83% off <span class="prod-strike">₹999</span></div>
+            <div class="prod-store"><span class="store-badge" style="background:#ffe500;color:#2874f0">f</span><span>Flipkart<br>and 2+ stores</span></div>
+          </div>
+        </div>
+
+        <!-- 4. Brand Home Premium Metal Fidget Spinner -->
+        <div class="prod-card">
+          <div class="prod-img">
+            <svg viewBox="0 0 200 185">
+              <rect width="200" height="185" fill="#fff"/>
+              <ellipse cx="100" cy="166" rx="56" ry="8" fill="rgba(0,0,0,.1)"/>
+              <circle cx="100" cy="92" r="58" fill="url(#redShield)"/>
+              <circle cx="100" cy="92" r="47" fill="none" stroke="url(#brushedSilver)" stroke-width="6"/>
+              <circle cx="100" cy="92" r="36" fill="url(#redShield)"/>
+              <circle cx="100" cy="92" r="24" fill="#1565c0" stroke="#90caf9" stroke-width="2.5"/>
+              <circle cx="100" cy="92" r="14" fill="none" stroke="#64b5f6" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="prod-body">
+            <div class="prod-title">Brand Home Premium Metal Fidget Spinne...</div>
+            <div class="prod-price">₹149</div>
+            <div class="prod-store"><span class="store-badge" style="background:#ff9900;color:#111">a</span><span>Amazon.in</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shiken result -->
+    <div class="serp-block">
+      <div class="serp-top">
+        <div class="serp-icon" style="background:#6e65e8;color:#fff;font-weight:500;font-size:18px">S</div>
+        <div class="serp-site">
+          <div class="serp-sitename">Shiken</div>
+          <div class="serp-url">https://shiken.ai</div>
+        </div>
+        <div class="serp-dots">⋮</div>
+      </div>
+      <a class="serp-title" href="#belowFeed">Free Spinner Wheel — Random Name Picker</a>
+      <p class="serp-snippet">Spin a free random name picker wheel. Paste your list of names, spin the wheel, and get a fair winner — great for classrooms, raffles and quiz games.</p>
+    </div>
+
+    <!-- Spinningwheel.io result -->
+    <div class="serp-block">
+      <div class="serp-top">
+        <div class="serp-icon">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="19" fill="#fff"/>
+            <path d="M20 20 L20 2.5 A17.5 17.5 0 0 1 37.5 20 Z" fill="#ea4335"/>
+            <path d="M20 20 L37.5 20 A17.5 17.5 0 0 1 20 37.5 Z" fill="#fbbc05"/>
+            <path d="M20 20 L20 37.5 A17.5 17.5 0 0 1 2.5 20 Z" fill="#34a853"/>
+            <path d="M20 20 L2.5 20 A17.5 17.5 0 0 1 20 2.5 Z" fill="#4285f4"/>
+            <circle cx="20" cy="20" r="5.5" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="serp-site">
+          <div class="serp-sitename">Spinningwheel.io</div>
+          <div class="serp-url">https://spinningwheel.io</div>
+        </div>
+        <div class="serp-dots">⋮</div>
+      </div>
+      <a class="serp-title" href="#belowFeed">Spin The Wheel – Free Online Random</a>
+    </div>
+
+    <!-- SpinnPick result -->
+    <div class="serp-block">
+      <div class="serp-top">
+        <div class="serp-icon" style="background:#f4511e;color:#fff;font-weight:500;font-size:17px">◎</div>
+        <div class="serp-site">
+          <div class="serp-sitename">SpinnPick</div>
+          <div class="serp-url">https://spinnpick.com</div>
+        </div>
+        <div class="serp-dots">⋮</div>
+      </div>
+      <a class="serp-title" href="#belowFeed">SpinnPick: Spin the Wheel – Free Spinner &amp; Picker Wheel, No Signup, Fullscreen</a>
+      <p class="serp-snippet">SpinnPick is a free, customizable wheel spinner that works instantly in any web browser. Spins use your browser's cryptographic random number generator, so ...</p>
+    </div>
+
+    <!-- Images section -->
+    <div class="img-pack">
+      <div class="img-pack-head" id="imgPackHead">
+        <span>Images</span>
+        <svg id="imgPackIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg>
+      </div>
+      <div class="img-grid-2" id="imgGrid2">
+        <div class="img-tile-wrap">
+          <div class="img-tile">
+            <svg viewBox="0 0 200 220">
+              <defs>
+                <radialGradient id="wikiRed" cx="42%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#ef5350"/><stop offset="65%" stop-color="#c62828"/><stop offset="100%" stop-color="#7f0000"/>
+                </radialGradient>
+              </defs>
+              <rect width="200" height="220" fill="#e6e8ec"/>
+              <path d="M100 38C125 38 136 64 125 90L160 118C176 135 165 166 140 170C116 174 104 154 100 140C96 154 84 174 60 170C35 166 24 135 40 118L75 90C64 64 75 38 100 38Z" fill="url(#wikiRed)"/>
+              <g transform="translate(100,66)"><circle r="19" fill="#18191c"/><circle r="14" fill="#37474f"/><circle r="6" fill="#90a4ae"/></g>
+              <g transform="translate(140,140)"><circle r="19" fill="#18191c"/><circle r="14" fill="#37474f"/><circle r="6" fill="#90a4ae"/></g>
+              <g transform="translate(60,140)"><circle r="19" fill="#18191c"/><circle r="14" fill="#37474f"/><circle r="6" fill="#90a4ae"/></g>
+              <circle cx="100" cy="110" r="19" fill="#b71c1c" stroke="#ef9a9a" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="img-cap-title">Fidget spinner - Wikipedia</div>
+          <div class="img-cap-sub"><div class="img-cap-left"><span style="font-family:Georgia,serif;color:#e8eaed">W</span><span>Wikipedia</span></div><span>⋮</span></div>
+        </div>
+
+        <div class="img-tile-wrap">
+          <div class="img-tile" style="background:#f8f9fa">
+            <svg viewBox="0 0 200 220">
+              <defs>
+                <linearGradient id="silBody" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f1f3f4"/><stop offset="50%" stop-color="#bdc1c6"/><stop offset="100%" stop-color="#80868b"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="220" fill="#f8f9fa"/>
+              <ellipse cx="100" cy="182" rx="54" ry="8" fill="rgba(0,0,0,.08)"/>
+              <path d="M100 42C125 42 136 66 125 92L160 118C174 135 164 164 138 168C116 172 104 154 100 140C96 154 84 172 62 168C36 164 26 135 40 118L75 92C64 66 75 42 100 42Z" fill="url(#silBody)" stroke="#9aa0a6" stroke-width="1.5"/>
+              <g transform="translate(100,68)"><circle r="18" fill="#3c4043"/><circle r="13" fill="#5f6368"/><circle r="6" fill="#dadce0"/></g>
+              <g transform="translate(138,140)"><circle r="18" fill="#3c4043"/><circle r="13" fill="#5f6368"/><circle r="6" fill="#dadce0"/></g>
+              <g transform="translate(62,140)"><circle r="18" fill="#3c4043"/><circle r="13" fill="#5f6368"/><circle r="6" fill="#dadce0"/></g>
+              <circle cx="100" cy="110" r="19" fill="url(#silBody)" stroke="#9aa0a6" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="img-cap-title">Metal Fidget Spinner Toy Long S...</div>
+          <div class="img-cap-sub"><div class="img-cap-left"><span class="store-badge" style="background:#ff9900;color:#111;width:16px;height:16px;font-size:10px">a</span><span>Amazon.com</span></div><span>⋮</span></div>
+        </div>
+      </div>
+
+      <div class="more-imgs-btn">
+        <button class="pill-btn" id="moreImgsBtn" type="button">
+          <span>More images</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Wikipedia result -->
+    <div class="serp-block">
+      <div class="serp-top">
+        <div class="serp-icon" style="background:#fff;color:#111;font-family:Georgia,serif;font-weight:500;font-size:20px">W</div>
+        <div class="serp-site">
+          <div class="serp-sitename">Wikipedia</div>
+          <div class="serp-url">https://en.wikipedia.org</div>
+        </div>
+        <div class="serp-dots">⋮</div>
+      </div>
+      <a class="serp-title" href="#belowFeed">Fidget spinner</a>
+      <div class="serp-row-with-thumb">
+        <p class="serp-snippet" style="flex:1">A fidget spinner or hand spinner is a fidget toy composed of a central ball bearing and two or more weighted lobes that rotate around the central axis when spun ...</p>
+        <div class="serp-thumb-box">
+          <svg viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#fff"/>
+            <path d="M50 14C63 14 68 27 62 40L80 52C88 60 82 76 70 78C58 80 52 70 50 62C48 70 42 80 30 78C18 76 12 60 20 52L38 40C32 27 37 14 50 14Z" fill="url(#wikiRed)"/>
+            <circle cx="50" cy="28" r="8" fill="#202124"/><circle cx="70" cy="62" r="8" fill="#202124"/><circle cx="30" cy="62" r="8" fill="#202124"/><circle cx="50" cy="48" r="8" fill="#b71c1c"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flipkart result -->
+    <div class="serp-block">
+      <div class="serp-top">
+        <div class="serp-icon" style="background:#ffe500;color:#2874f0;font-weight:500;font-size:18px">f</div>
+        <div class="serp-site">
+          <div class="serp-sitename">Flipkart</div>
+          <div class="serp-url">https://www.flipkart.com</div>
+        </div>
+        <div class="serp-dots">⋮</div>
+      </div>
+      <a class="serp-title" href="#belowFeed">Buy Fidget Spinner Toys Online in India</a>
+      <div class="serp-row-with-thumb">
+        <div style="flex:1">
+          <p class="serp-snippet">Typically composed of three lobes with a bearing at the centre, such a device relies on the principles of physics to achieve its mesmerising spinning motion.</p>
+          <div class="serp-rating">4.0 ★ store rating (2K) · 2–6 day delivery</div>
+        </div>
+        <div class="serp-thumb-box">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="darkAlloy" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#454950"/><stop offset="100%" stop-color="#1d1f24"/>
+              </linearGradient>
+            </defs>
+            <rect width="100" height="100" fill="#fff"/>
+            <path d="M50 14C63 14 68 27 62 40L80 52C88 60 82 76 70 78C58 80 52 70 50 62C48 70 42 80 30 78C18 76 12 60 20 52L38 40C32 27 37 14 50 14Z" fill="url(#darkAlloy)"/>
+            <circle cx="50" cy="28" r="8" fill="#121316" stroke="#757575" stroke-width="1.5"/><circle cx="70" cy="62" r="8" fill="#121316" stroke="#757575" stroke-width="1.5"/><circle cx="30" cy="62" r="8" fill="#121316" stroke="#757575" stroke-width="1.5"/><circle cx="50" cy="48" r="9" fill="#9e9e9e"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Picker Wheel result -->
+    <div class="serp-block">
+      <div class="serp-top">
+        <div class="serp-icon">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="19" fill="#8bc34a"/>
+            <path d="M20 2 L38 20 L20 20 Z" fill="#fbc02d"/>
+            <path d="M20 38 L20 20 L38 20 Z" fill="#00acc1"/>
+            <circle cx="20" cy="20" r="5.5" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="serp-site">
+          <div class="serp-sitename">Picker Wheel</div>
+          <div class="serp-url">https://pickerwheel.com</div>
+        </div>
+        <div class="serp-dots">⋮</div>
+      </div>
+      <a class="serp-title" href="#belowFeed">Picker Wheel - Spin the Wheel to Decide a Random Choice</a>
+      <p class="serp-snippet">Picker Wheel is a wheel spinner for a random picker. Various functions &amp; customization. Enter choices or names, spin the wheel to decide a random result.</p>
+      <div class="serp-chips">
+        <span class="serp-subchip">What Is Picker Wheel?</span>
+        <span class="serp-subchip">How to Use This Spinner?</span>
+        <span class="serp-subchip">Wheel</span>
+      </div>
+    </div>
+
+    <!-- People also search for -->
+    <div class="pas-section">
+      <h3 class="pas-title">People also search for</h3>
+      <div class="pas-item"><span>Spinner <strong>wheel</strong></span><span>🔍</span></div>
+      <div class="pas-item"><span>Spinner <strong>Toy</strong></span><span>🔍</span></div>
+      <div class="pas-item"><span>Spinner <strong>wheel picker</strong></span><span>🔍</span></div>
+      <div class="pas-item"><span>Spinner <strong>game</strong></span><span>🔍</span></div>
+      <div class="pas-item"><span><strong>Color</strong> spinner</span><span>🔍</span></div>
+      <div class="pas-item"><span>Spinner <strong>wheel online</strong></span><span>🔍</span></div>
+      <div class="pas-item"><span><strong>Number</strong> spinner wheel</span><span>🔍</span></div>
+      <div class="pas-item"><span><strong>LED</strong> fidget spinner</span><span>🔍</span></div>
+      <div class="pas-item"><span><strong>Random name</strong> wheel</span><span>🔍</span></div>
+    </div>
+
+    <!-- Extra results unlocked via More search results button -->
+    <div class="extra-results" id="extraResults">
+      <div class="serp-block">
+        <div class="serp-top">
+          <div class="serp-icon" style="background:#00897b;color:#fff;font-weight:500;font-size:17px">R</div>
+          <div class="serp-site">
+            <div class="serp-sitename">RandomSpin</div>
+            <div class="serp-url">https://randomspin.app</div>
+          </div>
+          <div class="serp-dots">⋮</div>
+        </div>
+        <a class="serp-title" href="#belowFeed">RandomSpin – Instant Number &amp; Choice Wheel</a>
+        <p class="serp-snippet">Create quick wheels for classroom groups, giveaways, or decision making with sound effects and custom slice counts.</p>
+      </div>
+
+      <div class="serp-block">
+        <div class="serp-top">
+          <div class="serp-icon" style="background:#ff9900;color:#111;font-weight:500;font-size:18px">a</div>
+          <div class="serp-site">
+            <div class="serp-sitename">Amazon.in</div>
+            <div class="serp-url">https://www.amazon.in</div>
+          </div>
+          <div class="serp-dots">⋮</div>
+        </div>
+        <a class="serp-title" href="#belowFeed">Metal &amp; LED Fidget Spinners – Deals &amp; Reviews</a>
+        <p class="serp-snippet">Browse stainless steel, brass, and light-up fidget spinners with fast delivery and customer ratings.</p>
+        <div class="serp-rating">4.2 ★ store rating (5K+) · Free delivery available</div>
+      </div>
+    </div>
+
+    <div style="padding:4px 14px 12px">
+      <button class="pill-btn" id="moreResultsBtn" type="button">
+        <span>More search results</span>
+        <svg id="moreResultsIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-meta">
+      <div class="links">Results are personalised - <a href="#belowFeed">Try without personalisation</a></div>
+      <div class="country">India</div>
+      <div class="loc"><span class="loc-dot"></span><span><strong>Rampurhat, West Bengal</strong> - From your device</span></div>
+      <div><a href="#belowFeed">Update location</a></div>
+      <div class="feedback-link">Send feedback</div>
+    </div>
+  </div>
+</div>
+
+<!-- Account Sheet Modal -->
+<div class="acct-sheet" id="acctSheet" aria-hidden="true">
+  <div class="acct-inner">
+    <div class="acct-topbar">
+      <span class="acct-close" id="acctCloseBtn" title="Close">×</span>
+      <div class="acct-top-actions">
+        <span class="acct-icon-btn" title="Incognito">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 10h20"/><path d="M6 10l2-5h8l2 5"/><circle cx="7.5" cy="15.5" r="3"/><circle cx="16.5" cy="15.5" r="3"/><path d="M10.5 15.5h3"/>
+          </svg>
+        </span>
+        <span class="acct-icon-btn" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="acct-profile-box">
+      <div class="acct-ava-wrap">
+        <div class="acct-ava">R</div>
+        <div class="acct-edit-badge">✎</div>
+      </div>
+      <div class="acct-name">Rahul Sk</div>
+      <div class="acct-email">4atagsuz8w@gmail.com <span style="font-size:12px">⌄</span></div>
+    </div>
+
+    <div class="acct-pill-row">
+      <button class="acct-pill-btn" type="button">
+        <span style="font-weight:700;background:conic-gradient(#ea4335 0 90deg,#fbbc05 90deg 180deg,#34a853 180deg 270deg,#4285f4 270deg 360deg);-webkit-background-clip:text;color:transparent;font-size:17px">G</span>
+        <span>Google Account</span>
+      </button>
+      <button class="acct-pill-btn" type="button">
+        <span style="color:#a8c7fa;font-size:15px">✦</span>
+        <span>Get a Google AI plan</span>
+      </button>
+    </div>
+
+    <div class="acct-promo-card">
+      <div style="flex:1">
+        <div class="acct-promo-title">You're so close</div>
+        <p class="acct-promo-desc">Just one more step for the ultimate Search experience</p>
+        <div class="acct-promo-btns">
+          <button class="acct-btn-outline" type="button" id="acctRemindBtn">Remind me later</button>
+          <button class="acct-btn-filled" type="button">Complete setup</button>
+        </div>
+      </div>
+      <div style="width:74px;height:74px;flex:0 0 74px;display:grid;place-items:center">
+        <svg viewBox="0 0 80 80" width="74" height="74">
+          <circle cx="26" cy="24" r="10" fill="#fbbc05"/>
+          <circle cx="52" cy="22" r="8" fill="#ea4335"/>
+          <circle cx="38" cy="44" r="18" fill="#fff"/>
+          <path d="M47 44c0 5-4 9-9 9s-9-4-9-9 4-9 9-9c2.5 0 4.7 1 6.3 2.7l-2.6 2.5C40.7 39.4 39.4 39 38 39c-2.8 0-5 2.2-5 5s2.2 5 5 5c2.5 0 4.5-1.8 4.9-4.2H38v-3.5h8.8c.1.9.2 1.8.2 2.7z" fill="#4285f4"/>
+          <circle cx="56" cy="54" r="8" fill="#4285f4"/>
+          <path d="M43 72c0-7 6-12 13-12s13 5 13 12z" fill="#4285f4"/>
+          <circle cx="63" cy="22" r="9" fill="#d93025"/>
+          <text x="63" y="26" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">1</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="acct-sec-head">
+      <span>Saves and collections</span>
+      <span style="color:#c4c7c5;font-size:20px">›</span>
+    </div>
+    <div class="acct-saves-row">
+      <div class="acct-save-card">
+        <div class="acct-save-thumb">
+          <svg viewBox="0 0 140 100" width="126" height="90">
+            <rect width="140" height="100" fill="#fff"/>
+            <path d="M18 66 C26 42, 54 34, 88 38 C108 40, 120 48, 126 58 L122 68 L22 68 Z" fill="#222428"/>
+            <path d="M28 54 C44 42, 74 40, 108 46 L116 56 L26 58 Z" fill="#f57c00"/>
+            <circle cx="42" cy="68" r="11" fill="#18191c"/><circle cx="42" cy="68" r="6" fill="#f57c00"/>
+            <circle cx="104" cy="68" r="11" fill="#18191c"/><circle cx="104" cy="68" r="6" fill="#f57c00"/>
+          </svg>
+        </div>
+        <div class="acct-save-cap">
+          <div class="acct-save-t">Tracked produc...</div>
+          <div class="acct-save-s">One item</div>
+        </div>
+      </div>
+      <div class="acct-view-all" title="View all">›</div>
+    </div>
+
+    <div class="acct-sec-head">
+      <span>Search history</span>
+      <span style="color:#c4c7c5;font-size:20px">›</span>
+    </div>
+    <div class="acct-hist-item" data-hist="spinner">
+      <span class="acct-hist-g">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+      </span>
+      <div>
+        <div class="acct-hist-q">spinner</div>
+        <div class="acct-hist-m">Mon, Dec 14, 2026 1:22 PM · www.google.com</div>
+      </div>
+    </div>
+    <div class="acct-hist-item" data-hist="google spinner">
+      <span class="acct-hist-g">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+      </span>
+      <div>
+        <div class="acct-hist-q">google spinner</div>
+        <div class="acct-hist-m">Mon, Dec 14, 2026 11:33 AM · www.google.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const wheel=document.getElementById('wheel'),flash=document.getElementById('flash'),spinButton=document.getElementById('spin'),sizeEl=document.getElementById('size'),modeBtn=document.getElementById('modeBtn'),metalChip=document.getElementById('metalChip'),shareBtn=document.getElementById('shareBtn');
+for(let n=2;n<=20;n++){const opt=document.createElement('option');opt.value=String(n);opt.textContent=String(n);if(n===6)opt.selected=true;sizeEl.appendChild(opt)}
+
+const layout6=[4,5,6,1,2,3];
+const layout8=[4,5,6,1,2,3,7,8];
+const seq=[3,1,4,5,6,2,1,4];
+const BASE_SPIN_SPEED=1296*1.2;
+
+let slices=6;
+let metalActive=false;
+let seqPos=0;
+let lockedTargetIdx=null;
+let isFidget=false;
+let rotation=0;
+let spinning=false;
+let braking=false;
+let speedBoost=1;
+let last=0;
+let brakeStart=0;
+let brakeFrom=0;
+let brakeTo=0;
+let targetIdx=0;
+let dragging=false;
+let dragMoved=false;
+let dragDeltaTotal=0;
+let lastPointerAngle=0;
+let startX=0;
+let startY=0;
+let suppressClick=false;
+let idleTimer=null;
+let blinkTimer=null;
+let resultTimeout=null;
+let rafId=null;
+let labels=[];
+
+const fidgets=['Spin','Flip','Click','Roll','Tap','Slide','Pop','Twist'];
+
+function mod360(deg){
+  return ((deg%360)+360)%360;
+}
+
+function hasSequence(){
+  return metalActive&&(slices===6||slices===8);
+}
+
+function getSliceNumber(idx){
+  if(slices===6)return layout6[idx];
+  if(slices===8)return layout8[idx];
+  return idx+1;
+}
+
+function getSliceIndexForNumber(num){
+  if(slices===6){
+    const found=layout6.indexOf(num);
+    return found>=0?found:0;
+  }
+  if(slices===8){
+    const found=layout8.indexOf(num);
+    return found>=0?found:0;
+  }
+  return ((num-1)%slices+slices)%slices;
+}
+
+function clearResultEffect(){
+  clearInterval(blinkTimer);
+  clearTimeout(resultTimeout);
+  blinkTimer=null;
+  resultTimeout=null;
+  flash.style.opacity='0';
+  flash.style.background='none';
+  labels.forEach(el=>el.classList.remove('win','on-white'));
+}
+
+function build(){
+  clearResultEffect();
+  const deg=360/slices,half=deg/2,stops=[];
+  for(let i=0;i<slices;i++)stops.push(`${i%2?'#b9f1ed':'#4ccbc0'} ${i*deg}deg ${(i+1)*deg}deg`);
+  wheel.style.background=`conic-gradient(from -${half}deg,${stops.join(',')})`;
+  labels.forEach(el=>el.remove());labels=[];
+  const radiusPct=(slices>12?34:32)*1.05;
+  const labelFontSize=((slices>16?9.9:slices>12?10.78:11.55)*1.02).toFixed(2)+'px';
+  for(let i=0;i<slices;i++){
+    const sliceAngleDeg=i*deg;
+    const a=sliceAngleDeg*Math.PI/180;
+    const el=document.createElement('div');
+    el.className='number';
+    el.textContent=isFidget?fidgets[i%fidgets.length]:String(getSliceNumber(i));
+    el.style.fontSize=labelFontSize;
+    el.style.left=(50+Math.sin(a)*radiusPct)+'%';
+    el.style.top=(50-Math.cos(a)*radiusPct)+'%';
+    el.dataset.angle=String(sliceAngleDeg);
+    wheel.appendChild(el);labels.push(el);
+  }
+  render();
+}
+
+function render(){
+  wheel.style.transform='rotate('+rotation+'deg)';
+  labels.forEach(el=>{
+    const sliceAngleDeg=Number(el.dataset.angle)||0;
+    el.style.transform=`translate(-50%,-50%) rotate(${sliceAngleDeg}deg)`;
+  });
+}
+
+function flashResult(idx){
+  clearResultEffect();
+  const winLabel=labels[idx];
+  if(winLabel)winLabel.classList.add('win');
+
+  if(hasSequence()){
+    const nextNum=seq[seqPos];
+    seqPos=(seqPos+1)%seq.length;
+    lockedTargetIdx=getSliceIndexForNumber(nextNum);
+  }else{
+    lockedTargetIdx=null;
+  }
+
+  let useWhite=true;
+  const deg=360/slices,half=deg/2,start=idx*deg,end=(idx+1)*deg;
+  const paintSlice=()=>{
+    const c=useWhite?'#ffffff':'#0b5552';
+    if(winLabel){
+      winLabel.classList.toggle('on-white',useWhite);
+    }
+    flash.style.background=`conic-gradient(from -${half}deg,transparent 0deg ${start}deg,${c} ${start}deg ${end}deg,transparent ${end}deg 360deg)`;
+    flash.style.opacity='1';
+  };
+  paintSlice();
+  blinkTimer=setInterval(()=>{
+    useWhite=!useWhite;
+    paintSlice();
+  },260);
+  resultTimeout=setTimeout(()=>{
+    clearResultEffect();
+  },1900);
+}
+
+function resolveTargetIndex(){
+  if(hasSequence()){
+    if(lockedTargetIdx===null){
+      const firstNum=seq[seqPos];
+      seqPos=(seqPos+1)%seq.length;
+      lockedTargetIdx=getSliceIndexForNumber(firstNum);
+    }
+    return lockedTargetIdx;
+  }
+  return Math.floor(Math.random()*slices);
+}
+
+function getRandomSpotWithinSlice(idx,deg){
+  const pct=0.05+Math.random()*0.90;
+  const sliceStartFromCenter=-deg/2;
+  const angleInsideSlice=sliceStartFromCenter+pct*deg;
+  return mod360(360-(idx*deg+angleInsideSlice));
+}
+
+function startBrake(directionSign=1){
+  if(braking)return;
+  spinning=true;
+  braking=true;
+  brakeStart=performance.now();
+  brakeFrom=rotation;
+  last=0;
+
+  const deg=360/slices;
+  targetIdx=resolveTargetIndex();
+
+  const desiredSpot=getRandomSpotWithinSlice(targetIdx,deg);
+  const currentMod=mod360(brakeFrom);
+  const extraTurns=Math.max(5,Math.min(12,Math.round(5*speedBoost)));
+
+  if(directionSign>=0){
+    const forwardDelta=mod360(desiredSpot-currentMod);
+    brakeTo=brakeFrom+360*extraTurns+forwardDelta;
+  }else{
+    const backwardDelta=mod360(currentMod-desiredSpot);
+    brakeTo=brakeFrom-(360*extraTurns+backwardDelta);
+  }
+
+  if(!rafId){
+    rafId=requestAnimationFrame(frame);
+  }
+}
+
+function frame(now){
+  rafId=null;
+  if(!spinning)return;
+  if(!last)last=now;
+  const dt=Math.min((now-last)/1000,.032);
+  last=now;
+
+  if(braking){
+    const t=Math.min(1,(now-brakeStart)/1850);
+    const eased=1-Math.pow(1-t,3.4);
+    rotation=brakeFrom+(brakeTo-brakeFrom)*eased;
+    render();
+    if(t>=1){
+      rotation=brakeTo;
+      speedBoost=1;
+      render();
+      spinning=false;
+      braking=false;
+      flashResult(targetIdx);
+      return;
+    }
+  }else{
+    rotation+=BASE_SPIN_SPEED*speedBoost*dt;
+    render();
+  }
+  rafId=requestAnimationFrame(frame);
+}
+
+function spin(){
+  const alreadySpinning=(spinning&&!braking);
+  if(alreadySpinning){
+    speedBoost=Math.min(3,Number((speedBoost*1.1).toFixed(4)));
+  }else{
+    speedBoost=1;
+  }
+  clearTimeout(idleTimer);
+  clearResultEffect();
+  braking=false;
+  spinning=true;
+  last=0;
+  if(!rafId){
+    rafId=requestAnimationFrame(frame);
+  }
+  idleTimer=setTimeout(()=>startBrake(1),1150);
+}
+
+function pointerAngle(e){
+  const r=wheel.getBoundingClientRect();
+  return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;
+}
+
+wheel.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  clearTimeout(idleTimer);
+  clearResultEffect();
+  if(rafId){
+    cancelAnimationFrame(rafId);
+    rafId=null;
+  }
+  spinning=false;
+  braking=false;
+  speedBoost=1;
+  dragging=true;
+  dragMoved=false;
+  dragDeltaTotal=0;
+  startX=e.clientX;
+  startY=e.clientY;
+  lastPointerAngle=pointerAngle(e);
+  wheel.setPointerCapture(e.pointerId);
+});
+
+wheel.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dx=e.clientX-startX,dy=e.clientY-startY;
+  if(Math.hypot(dx,dy)>4)dragMoved=true;
+  if(!dragMoved)return;
+  let d=pointerAngle(e)-lastPointerAngle;
+  if(d>180)d-=360;
+  if(d<-180)d+=360;
+  dragDeltaTotal+=d;
+  rotation+=d;
+  lastPointerAngle=pointerAngle(e);
+  render();
+});
+
+function finishDrag(){
+  if(!dragging)return;
+  dragging=false;
+  if(dragMoved){
+    suppressClick=true;
+    const dirSign=dragDeltaTotal>=0?1:-1;
+    startBrake(dirSign);
+    setTimeout(()=>{suppressClick=false;},350);
+  }
+}
+
+wheel.addEventListener('pointerup',finishDrag);
+wheel.addEventListener('pointercancel',finishDrag);
+wheel.addEventListener('click',()=>{if(!suppressClick)spin()});
+spinButton.addEventListener('click',spin);
+
+sizeEl.addEventListener('change',e=>{
+  slices=Number(e.target.value);
+  seqPos=0;
+  lockedTargetIdx=null;
+  rotation=0;
+  spinning=false;
+  braking=false;
+  speedBoost=1;
+  if(rafId){
+    cancelAnimationFrame(rafId);
+    rafId=null;
+  }
+  clearTimeout(idleTimer);
+  clearResultEffect();
+  build();
+});
+
+modeBtn.addEventListener('click',()=>{
+  isFidget=!isFidget;
+  modeBtn.classList.toggle('on',isFidget);
+  build();
+});
+
+if(shareBtn){
+  const origTitle=shareBtn.getAttribute('title')||'Share';
+  shareBtn.addEventListener('click',async e=>{
+    e.stopPropagation();
+    const modeLabel=isFidget?'Fidget':'Number';
+    const shareData={
+      title:document.title||'Spinner Wheel',
+      text:`Spinner Wheel (${slices} slices, ${modeLabel} mode)`,
+      url:window.location.href
+    };
+    if(navigator.share){
+      try{
+        await navigator.share(shareData);
+        return;
+      }catch(err){
+        if(err&&err.name==='AbortError')return;
+      }
+    }
+    const payload=shareData.url&&shareData.url.startsWith('http')
+      ?`${shareData.text} — ${shareData.url}`
+      :shareData.text;
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(payload);
+      }else{
+        const ta=document.createElement('textarea');
+        ta.value=payload;
+        ta.style.position='fixed';
+        ta.style.opacity='0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      shareBtn.setAttribute('title','Copied!');
+      shareBtn.style.color='#ffffff';
+      setTimeout(()=>{
+        shareBtn.setAttribute('title',origTitle);
+        shareBtn.style.color='#124b47';
+      },1200);
+    }catch(_){}
+  });
+}
+
+const cardsEl=document.getElementById('cards'),tabGames=document.getElementById('tabGames'),tabTools=document.getElementById('tabTools');
+const gamesData=[
+  {name:'Colour Tiles',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#f3b64b"/><rect x="18" y="18" width="90" height="90" rx="10" fill="#ffd269"/><rect x="112" y="18" width="90" height="90" rx="10" fill="#f07b3f"/><rect x="18" y="112" width="90" height="90" rx="10" fill="#7ec850"/><rect x="112" y="112" width="90" height="90" rx="10" fill="#4aa3df"/><circle cx="63" cy="63" r="18" fill="#fff4c2"/><circle cx="157" cy="157" r="18" fill="#bfe6ff"/></svg>`},
+  {name:'Block Breaker',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#29387a"/><rect x="24" y="34" width="52" height="22" rx="4" fill="#ff5252"/><rect x="84" y="34" width="52" height="22" rx="4" fill="#ffb300"/><rect x="144" y="34" width="52" height="22" rx="4" fill="#4caf50"/><rect x="54" y="64" width="52" height="22" rx="4" fill="#29b6f6"/><rect x="114" y="64" width="52" height="22" rx="4" fill="#ab47bc"/><circle cx="110" cy="135" r="11" fill="#fff"/><rect x="65" y="178" width="90" height="14" rx="7" fill="#ffcf00"/></svg>`},
+  {name:'Tic-Tac-Go',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#e8c7a3"/><path d="M80 25V195M140 25V195M25 80H195M25 140H195" stroke="#8d5b36" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="52" r="16" fill="none" stroke="#fff7ed" stroke-width="6"/><path d="M98 38L126 66M126 38L98 66" stroke="#5a351a" stroke-width="6" stroke-linecap="round"/><circle cx="168" cy="110" r="16" fill="none" stroke="#fff7ed" stroke-width="6"/></svg>`},
+  {name:'PAC-MAN',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#090b2e"/><rect x="16" y="16" width="188" height="188" rx="14" fill="none" stroke="#2238ff" stroke-width="6"/><path d="M105 110 L148 76 A54 54 0 1 0 148 144 Z" fill="#ffde00"/><circle cx="168" cy="110" r="6" fill="#ffd2b8"/><circle cx="190" cy="110" r="6" fill="#ffd2b8"/></svg>`},
+  {name:'Emoji Kitchen',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#f7d547"/><circle cx="110" cy="114" r="68" fill="#ffcb2b"/><circle cx="85" cy="98" r="8" fill="#3b2600"/><circle cx="135" cy="98" r="8" fill="#3b2600"/><path d="M84 134Q110 156 136 134" fill="none" stroke="#3b2600" stroke-width="7" stroke-linecap="round"/><path d="M62 66L158 58L142 32L76 38Z" fill="#795548"/></svg>`},
+  {name:'Minesweeper',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#8fd14f"/><rect x="24" y="24" width="82" height="82" rx="6" fill="#a2e063"/><rect x="114" y="24" width="82" height="82" rx="6" fill="#94d654"/><rect x="24" y="114" width="82" height="82" rx="6" fill="#e5c29f"/><rect x="114" y="114" width="82" height="82" rx="6" fill="#a2e063"/><text x="65" y="168" text-anchor="middle" font-size="38" font-weight="500" fill="#1976d2">3</text></svg>`},
+  {name:'Animal sounds',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#e9eef5"/><circle cx="102" cy="112" r="66" fill="#fff"/><path d="M62 128Q74 84 114 88Q144 90 154 118L144 148H72Z" fill="#e67e22"/><circle cx="156" cy="156" r="22" fill="#4a89dc"/><path d="M150 148V164L165 156Z" fill="#fff"/></svg>`},
+  {name:'Fun facts',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#eceff4"/><rect x="44" y="54" width="96" height="68" rx="14" fill="#4285f4"/><rect x="82" y="102" width="94" height="64" rx="14" fill="#fff"/><path d="M102 126H156M102 144H142" stroke="#5f6368" stroke-width="8" stroke-linecap="round"/></svg>`},
+  {name:'Solitaire',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#2e9e44"/><rect x="34" y="42" width="70" height="104" rx="10" fill="#fff" transform="rotate(-8 69 94)"/><rect x="112" y="52" width="70" height="104" rx="10" fill="#fff" transform="rotate(8 147 104)"/><text x="62" y="80" font-size="24" font-weight="500" fill="#d93025" transform="rotate(-8 69 94)">Q</text><text x="136" y="90" font-size="24" font-weight="500" fill="#d93025" transform="rotate(8 147 104)">K</text></svg>`},
+  {name:'Tic tac toe',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#18a999"/><path d="M78 24V196M142 24V196M24 78H196M24 142H196" stroke="#4fd1c5" stroke-width="5"/><circle cx="46" cy="46" r="14" fill="none" stroke="#fff" stroke-width="5"/><path d="M98 34L122 58M122 34L98 58" stroke="#1f3a37" stroke-width="5" stroke-linecap="round"/></svg>`},
+  {name:'Spin a dreidel',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#31b8e7"/><rect x="103" y="24" width="14" height="44" rx="4" fill="#fff6d6"/><polygon points="62,68 158,68 144,158 76,158" fill="#1e88e5"/><polygon points="76,158 144,158 110,198" fill="#1565c0"/></svg>`},
+  {name:'Art game',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#d8e2ef"/><rect x="20" y="20" width="56" height="56" fill="#2c5e8a"/><rect x="82" y="20" width="56" height="56" fill="#f7f9fc"/><rect x="144" y="20" width="56" height="56" fill="#4682b4"/><rect x="20" y="82" width="56" height="56" fill="#f7f9fc"/><rect x="82" y="82" width="56" height="56" fill="#1d4368"/><rect x="144" y="82" width="56" height="56" fill="#8fb8de"/></svg>`},
+  {name:'Snake',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#aad751"/><rect x="20" y="130" width="180" height="70" fill="#94c43f"/><path d="M36 145Q65 110 95 145T155 145" fill="none" stroke="#4d7cfe" stroke-width="24" stroke-linecap="round"/><circle cx="152" cy="134" r="4" fill="#fff"/><path d="M168 144L198 144" stroke="#ff5252" stroke-width="5" stroke-linecap="round"/></svg>`},
+  {name:'Earth Day quiz',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#9bc55d"/><circle cx="110" cy="110" r="68" fill="#7fb041"/><path d="M110 46C76 66 72 132 110 174C148 132 144 66 110 46Z" fill="#a8d368"/><path d="M110 54V174" stroke="#5b8729" stroke-width="5"/></svg>`},
+  {name:'Memory game',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#68b5e8"/><circle cx="66" cy="68" r="34" fill="#ffd54f"/><circle cx="154" cy="68" r="34" fill="#4db6ac"/><circle cx="66" cy="154" r="34" fill="#ff8a65"/><circle cx="154" cy="154" r="34" fill="#7986cb"/></svg>`}
+];
+
+const toolsData=[
+  {name:'Colour picker',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#f5f5f5"/><g id="colorgrid"></g><circle cx="159" cy="140" r="38" fill="white" stroke="#444" stroke-width="5"/><circle cx="159" cy="140" r="29" fill="#e85fe5"/></svg>`},
+  {name:'Tuner',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#f29f05"/><path d="M44 128A66 66 0 1 1 176 128" fill="none" stroke="#ffe082" stroke-width="10" stroke-dasharray="10 10" stroke-linecap="round"/><polygon points="110,42 100,58 120,58" fill="#fff"/><text x="110" y="122" text-anchor="middle" font-size="44" font-weight="500" fill="#fff">A</text><circle cx="72" cy="164" r="11" fill="#fff"/><circle cx="102" cy="164" r="6" fill="#ffe082"/><circle cx="122" cy="164" r="6" fill="#ffe082"/><circle cx="142" cy="164" r="6" fill="#ffe082"/></svg>`},
+  {name:'Calculator',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#8296f5"/><rect x="56" y="28" width="108" height="164" rx="12" fill="#f4f6fb"/><rect x="70" y="42" width="80" height="34" rx="6" fill="#dce3f2"/><rect x="70" y="88" width="20" height="20" rx="4" fill="#cfd8e8"/><rect x="100" y="88" width="20" height="20" rx="4" fill="#cfd8e8"/><rect x="130" y="88" width="20" height="20" rx="4" fill="#cfd8e8"/><rect x="70" y="118" width="20" height="20" rx="4" fill="#cfd8e8"/><rect x="100" y="118" width="20" height="20" rx="4" fill="#cfd8e8"/><rect x="130" y="118" width="20" height="60" rx="6" fill="#32c5d2"/><rect x="70" y="148" width="20" height="20" rx="4" fill="#cfd8e8"/><rect x="100" y="148" width="20" height="20" rx="4" fill="#cfd8e8"/></svg>`},
+  {name:'Metronome',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#43b047"/><rect x="24" y="40" width="172" height="140" rx="10" fill="#f7f9f7"/><text x="68" y="102" text-anchor="middle" font-size="38" font-weight="500" fill="#546e7a">88</text><circle cx="142" cy="88" r="24" fill="#43b047"/><polygon points="136,77 136,99 154,88" fill="#fff"/><line x1="48" y1="142" x2="172" y2="142" stroke="#cfd8dc" stroke-width="8" stroke-linecap="round"/><circle cx="96" cy="142" r="10" fill="#43b047"/></svg>`},
+  {name:'Bubble level',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#68b631"/><circle cx="132" cy="104" r="62" fill="#9ad64b"/><circle cx="132" cy="104" r="30" fill="#e8f568"/><path d="M84 114H180M132 66V162" stroke="#2c3e18" stroke-width="4"/></svg>`},
+  {name:'Meditate',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#2691ed"/><circle cx="110" cy="110" r="76" fill="#1971cb"/><circle cx="110" cy="110" r="56" fill="#328ce0"/><circle cx="110" cy="110" r="36" fill="#76b7ef"/><circle cx="110" cy="110" r="16" fill="#bce4ff"/></svg>`},
+  {name:'Roll a die',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#e2eaf5"/><path d="M22 84 L62 31 L133 50 L150 126 L69 166 L29 128Z" fill="#f44c05"/><path d="M62 31 L99 91 L150 126 L133 50Z" fill="#f77a11"/><path d="M29 128 L99 91 L69 166Z" fill="#df3d00"/><path d="M143 57 L180 44 L204 74 L184 109 L145 94 L133 73Z" fill="#bd0870"/><path d="M145 57 L177 68 L184 109 L145 94 L133 73Z" fill="#e92a8e"/><path d="M113 151 L153 134 L188 154 L180 196 L136 202 L106 180Z" fill="#d12d36"/></svg>`},
+  {name:'Flip a coin',art:`<svg viewBox="0 0 220 220"><rect width="220" height="220" fill="#3299ba"/><circle cx="110" cy="110" r="83" fill="#f4f5f4" stroke="#c9d7e2" stroke-width="7" stroke-dasharray="11 6"/><circle cx="110" cy="110" r="68" fill="#dce4eb"/><path d="M55 129 Q65 59 119 63 Q174 70 168 135 L151 157 L69 159Z" fill="#8197a7"/><path d="M82 135 Q92 110 108 102 Q125 97 144 114 L146 153 L74 153Z" fill="#71889a"/><path d="M97 100 L119 81 L140 103 L123 112Z" fill="#b6e8eb"/></svg>`}
+];
+
+function renderCards(list){
+  cardsEl.innerHTML=list.map(item=>`<div class="card"><div class="art">${item.art}</div><div class="cardname">${item.name}</div></div>`).join('');
+  const grid=document.getElementById('colorgrid');
+  if(grid){
+    const colors=['#ff5c00','#ffb900','#e5ed00','#42e65a','#00d6a0','#1475ef','#6520e8','#bc00d8','#f00048'];
+    colors.forEach((c,i)=>{for(let j=0;j<5;j++){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',22+i*19);r.setAttribute('y',25+j*32);r.setAttribute('width',19);r.setAttribute('height',32);r.setAttribute('fill',c);r.setAttribute('opacity',1-j*.12);grid.appendChild(r)}});
+  }
+}
+
+tabGames.addEventListener('click',()=>{
+  tabGames.classList.add('active');
+  tabTools.classList.remove('active');
+  renderCards(gamesData);
+  cardsEl.scrollLeft=0;
+});
+
+tabTools.addEventListener('click',()=>{
+  tabTools.classList.add('active');
+  tabGames.classList.remove('active');
+  renderCards(toolsData);
+  cardsEl.scrollLeft=0;
+});
+
+document.querySelectorAll('.filter-row .pill-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    const wasActive=chip.classList.contains('active');
+    document.querySelectorAll('.filter-row .pill-chip').forEach(c=>c.classList.remove('active'));
+    if(chip===metalChip){
+      metalActive=!wasActive;
+      if(metalActive)chip.classList.add('active');
+      seqPos=0;
+      lockedTargetIdx=null;
+    }else{
+      metalActive=false;
+      seqPos=0;
+      lockedTargetIdx=null;
+      chip.classList.add('active');
+    }
+  });
+});
+
+// Toggle AI Overview body ("Show less" / "Show AI Overview")
+const toggleOverviewBtn=document.getElementById('toggleOverviewBtn');
+const toggleOverviewIcon=document.getElementById('toggleOverviewIcon');
+const aiOverviewBody=document.getElementById('aiOverviewBody');
+if(toggleOverviewBtn&&aiOverviewBody){
+  toggleOverviewBtn.addEventListener('click',()=>{
+    const isCollapsed=aiOverviewBody.classList.toggle('collapsed');
+    toggleOverviewBtn.querySelector('span').textContent=isCollapsed?'Show AI Overview':'Show less';
+    if(toggleOverviewIcon){
+      toggleOverviewIcon.style.transform=isCollapsed?'rotate(180deg)':'rotate(0deg)';
+    }
+  });
+}
+
+// Toggle extra AI Overview bullets ("Show more" / "Show less")
+const showMoreAiBtn=document.getElementById('showMoreAiBtn');
+const showMoreAiIcon=document.getElementById('showMoreAiIcon');
+const aiExtraBullets=document.getElementById('aiExtraBullets');
+if(showMoreAiBtn&&aiExtraBullets){
+  showMoreAiBtn.addEventListener('click',()=>{
+    const isExpanded=!aiExtraBullets.classList.contains('collapsed');
+    aiExtraBullets.classList.toggle('collapsed',isExpanded);
+    showMoreAiBtn.querySelector('span').textContent=isExpanded?'Show more':'Show less';
+    if(showMoreAiIcon){
+      showMoreAiIcon.style.transform=isExpanded?'rotate(0deg)':'rotate(180deg)';
+    }
+  });
+}
+
+// Toggle Images section collapse
+const imgPackHead=document.getElementById('imgPackHead');
+const imgPackIcon=document.getElementById('imgPackIcon');
+const imgGrid2=document.getElementById('imgGrid2');
+if(imgPackHead&&imgGrid2){
+  imgPackHead.addEventListener('click',()=>{
+    const isCollapsed=imgGrid2.classList.toggle('collapsed');
+    if(imgPackIcon){
+      imgPackIcon.style.transform=isCollapsed?'rotate(180deg)':'rotate(0deg)';
+    }
+  });
+}
+
+// Update search query bar from "People also search for" or subchips
+const queryEl=document.getElementById('searchQuery');
+const clearQueryBtn=document.getElementById('clearQueryBtn');
+function applySearchQuery(text){
+  if(!queryEl||!text)return;
+  queryEl.value=text.trim().toLowerCase();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.pas-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const text=item.querySelector('span')?.textContent;
+    applySearchQuery(text);
+  });
+});
+document.querySelectorAll('.serp-subchip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    applySearchQuery(chip.textContent);
+  });
+});
+if(clearQueryBtn&&queryEl){
+  clearQueryBtn.addEventListener('click',()=>{
+    queryEl.value='';
+    queryEl.focus();
+  });
+}
+
+// Account sheet toggle from top "R" avatar
+const avatarBtn=document.getElementById('avatarBtn');
+const acctSheet=document.getElementById('acctSheet');
+const acctCloseBtn=document.getElementById('acctCloseBtn');
+const acctRemindBtn=document.getElementById('acctRemindBtn');
+function closeAcctSheet(){
+  if(!acctSheet)return;
+  acctSheet.classList.remove('open');
+  acctSheet.setAttribute('aria-hidden','true');
+}
+if(avatarBtn&&acctSheet){
+  avatarBtn.addEventListener('click',()=>{
+    acctSheet.classList.add('open');
+    acctSheet.setAttribute('aria-hidden','false');
+  });
+}
+if(acctCloseBtn)acctCloseBtn.addEventListener('click',closeAcctSheet);
+if(acctRemindBtn)acctRemindBtn.addEventListener('click',closeAcctSheet);
+document.querySelectorAll('.acct-hist-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const q=item.getAttribute('data-hist');
+    closeAcctSheet();
+    applySearchQuery(q);
+  });
+});
+
+const moreResultsBtn=document.getElementById('moreResultsBtn');
+const extraResults=document.getElementById('extraResults');
+const moreResultsIcon=document.getElementById('moreResultsIcon');
+if(moreResultsBtn&&extraResults){
+  moreResultsBtn.addEventListener('click',()=>{
+    const isOpen=extraResults.classList.toggle('open');
+    moreResultsBtn.querySelector('span').textContent=isOpen?'Show fewer results':'More search results';
+    if(moreResultsIcon){
+      moreResultsIcon.style.transform=isOpen?'rotate(180deg)':'rotate(0deg)';
+    }
+  });
+}
+
+renderCards(toolsData);
+build();
+})();
+</script>
+</body>
+</html>
