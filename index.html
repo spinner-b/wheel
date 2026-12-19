@@ -2,81 +2,82 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>spinner — Wheel of Names</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;display:flex;justify-content:center;min-height:100vh}
-.phone{width:100%;max-width:414px;min-height:100vh;background:#222329;box-shadow:0 0 36px rgba(0,0,0,.65);overflow-x:hidden;position:relative}
-.browser{padding:10px 12px 10px}
-.searchbar{height:52px;border:2px solid #484b54;background:#34363f;border-radius:50px;display:flex;align-items:center;padding:0 14px;gap:10px}
-.glogo{width:26px;height:26px;display:grid;place-items:center;flex:0 0 26px}
-.glogo svg{width:21px;height:21px;display:block}
-.query{font-size:18px;font-weight:400;flex:1;color:#e8eaed}
-.cross{font-size:24px;font-weight:300;color:#c5c7d0;line-height:1;cursor:pointer;user-select:none}
-.avatar{background:#ef6c00;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:500;color:#fff;cursor:pointer;user-select:none}
-.toolbar{height:56px;border-top:7px solid #191a1e;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;font-weight:400;color:#e8eaed;background:#222329}
-.sizeWrap{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+html,body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;min-height:100dvh;width:100%;max-width:100vw;overflow-x:hidden;touch-action:manipulation;overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
+.phone{width:100%;max-width:100vw;min-height:100dvh;background:#222329;overflow-x:hidden;position:relative;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom)}
+.browser{padding:max(10px,env(safe-area-inset-top)) clamp(10px,3vw,14px) 10px}
+.searchbar{height:clamp(46px,12vw,52px);border:2px solid #484b54;background:#34363f;border-radius:50px;display:flex;align-items:center;padding:0 12px;gap:8px;min-width:0}
+.glogo{width:24px;height:24px;display:grid;place-items:center;flex:0 0 24px}
+.glogo svg{width:20px;height:20px;display:block}
+.query{font-size:clamp(15px,4.2vw,18px);font-weight:400;flex:1;min-width:0;color:#e8eaed}
+.cross{font-size:22px;font-weight:300;color:#c5c7d0;line-height:1;cursor:pointer;user-select:none;padding:0 2px}
+.avatar{background:#ef6c00;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:500;color:#fff;cursor:pointer;user-select:none;flex:0 0 32px}
+.toolbar{min-height:54px;border-top:7px solid #191a1e;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px clamp(10px,3vw,14px);font-size:clamp(13px,3.6vw,15px);font-weight:400;color:#e8eaed;background:#222329}
+.sizeWrap{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;white-space:nowrap}
 .sizeWrap select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;background:#34363f;color:#e8eaed}
-.toolbarRight{display:flex;align-items:center;gap:8px;font-size:14px}
+.toolbarRight{display:flex;align-items:center;gap:8px;font-size:clamp(12px,3.5vw,14px);white-space:nowrap}
 .switch{height:18px;width:34px;border-radius:18px;background:#686970;position:relative;border:none;cursor:pointer;padding:0;flex:0 0 34px}
 .switch:before{content:"";position:absolute;width:22px;height:22px;top:-2px;left:-2px;background:#ffffff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .switch.on:before{transform:translateX(16px)}
-.stage{height:252px;background:#00b9aa;position:relative;display:flex;align-items:center;justify-content:center}
-.share{position:absolute;right:14px;top:12px;width:28px;height:28px;color:#124b47;display:grid;place-items:center;cursor:pointer;user-select:none}
+.stage{min-height:clamp(216px,56vw,268px);padding:16px 12px;background:#00b9aa;position:relative;display:flex;align-items:center;justify-content:center}
+.share{position:absolute;right:12px;top:12px;width:30px;height:30px;color:#124b47;display:grid;place-items:center;cursor:pointer;user-select:none}
 .share svg{width:22px;height:22px;display:block}
-.wrap{width:218px;aspect-ratio:1;position:relative}
+.wrap{width:clamp(184px,52vw,232px);aspect-ratio:1;position:relative}
 .pointer{position:absolute;z-index:8;top:-1px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:16px solid #ffcf00}
 .wheel{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,255,255,.28);box-shadow:0 3px 6px rgba(0,75,69,.32);will-change:transform;cursor:grab;touch-action:none;user-select:none}
-.number{position:absolute;min-width:18px;height:16px;left:50%;top:50%;display:grid;place-items:center;text-align:center;line-height:1;font-weight:840;font-size:11.78px;color:#075a58;z-index:6;pointer-events:none;white-space:nowrap;transform-origin:center center}
+.wheel:active{cursor:grabbing}
+.number{position:absolute;min-width:18px;height:16px;left:50%;top:50%;display:grid;place-items:center;text-align:center;line-height:1;font-weight:800;font-size:11.78px;color:#075a58;z-index:6;pointer-events:none;white-space:nowrap;transform-origin:center center}
 .number.win{color:#ffffff;z-index:9;text-shadow:0 1px 4px rgba(0,0,0,.75)}
 .number.win.on-white{color:#0b5552;text-shadow:none}
 .flash{position:absolute;inset:0;border-radius:50%;opacity:0;z-index:4;pointer-events:none}
 .hub{position:absolute;width:11px;height:11px;background:#078d80;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7}
-.spin{height:42px;display:grid;place-items:center;border-bottom:2px solid #484950;font-size:15px;font-weight:500;letter-spacing:.3px;color:#ffffff;cursor:pointer;user-select:none;background:#222329}
+.spin{height:44px;display:grid;place-items:center;border-bottom:2px solid #484950;font-size:15px;font-weight:500;letter-spacing:.3px;color:#ffffff;cursor:pointer;user-select:none;background:#222329;touch-action:manipulation}
 .spin:active{background:#34353a}
-.tabs{height:58px;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;border-bottom:2px solid #484950;color:#a5a5ad;font-size:13px;font-weight:500;background:#222329}
-.tabs span{cursor:pointer;user-select:none;height:100%;display:grid;place-items:center}
+.tabs{height:56px;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;border-bottom:2px solid #484950;color:#a5a5ad;font-size:clamp(11px,3.2vw,13px);font-weight:500;background:#222329}
+.tabs span{cursor:pointer;user-select:none;height:100%;display:grid;place-items:center;padding:0 4px}
 .tabs .active{color:#e5e5eb;position:relative}
-.tabs .active:after{content:"";position:absolute;width:76px;height:5px;border-radius:6px 6px 0 0;background:#eee;bottom:0;left:50%;transform:translateX(-50%)}
-.cards{padding:14px 12px 20px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;background:#222329}
+.tabs .active:after{content:"";position:absolute;width:min(76px,60%);height:5px;border-radius:6px 6px 0 0;background:#eee;bottom:0;left:50%;transform:translateX(-50%)}
+.cards{padding:14px clamp(10px,3vw,12px) 20px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;background:#222329;-webkit-overflow-scrolling:touch}
 .cards::-webkit-scrollbar{display:none}
-.card{flex:0 0 132px;border:2px solid #53555c;border-radius:14px;overflow:hidden;background:#24252b;cursor:pointer}
-.art{height:128px;display:grid;place-items:center;background:#e1e9f5;overflow:hidden}
+.card{flex:0 0 clamp(118px,34vw,140px);border:2px solid #53555c;border-radius:14px;overflow:hidden;background:#24252b;cursor:pointer}
+.art{height:clamp(108px,31vw,132px);display:grid;place-items:center;background:#e1e9f5;overflow:hidden}
 .art svg{width:100%;height:100%}
-.cardname{font-size:14px;font-weight:400;color:#d3d3da;padding:10px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardname{font-size:13.5px;font-weight:400;color:#d3d3da;padding:9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Realistic Mobile SERP Feed */
 .below-feed{border-top:7px solid #191a1e;background:#141518;color:#e8eaed;padding-bottom:28px}
-.filter-row{display:flex;align-items:center;gap:8px;padding:10px 12px 10px;overflow-x:auto;scrollbar-width:none;background:#222329;border-top:7px solid #191a1e}
+.filter-row{display:flex;align-items:center;gap:8px;padding:10px clamp(10px,3vw,12px);overflow-x:auto;scrollbar-width:none;background:#222329;border-top:7px solid #191a1e;-webkit-overflow-scrolling:touch}
 .filter-row::-webkit-scrollbar{display:none}
 .filter-btn{flex:0 0 auto;height:38px;padding:0 12px;border-radius:12px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:13px;font-weight:400;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.pill-chip{flex:0 0 auto;height:38px;padding:0 16px;border-radius:12px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:14px;font-weight:400;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.pill-chip{flex:0 0 auto;height:38px;padding:0 14px;border-radius:12px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:13.5px;font-weight:400;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 .pill-chip.active{background:#2d3038;border-color:#4b505c;font-weight:500}
-.pill-btn{width:100%;height:48px;border-radius:999px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:15px;font-weight:400;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.pill-btn{width:100%;height:46px;border-radius:999px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:15px;font-weight:400;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .pill-btn svg{transition:transform .2s}
-.show-less-wrap{padding:12px 14px 10px}
-.feedback-align{text-align:right;padding:6px 14px 14px;font-size:12px;font-weight:400;color:#9aa0a6;letter-spacing:.1px;cursor:pointer}
+.show-less-wrap{padding:12px clamp(12px,3.5vw,14px) 10px}
+.feedback-align{text-align:right;padding:6px 4px 14px;font-size:12px;font-weight:400;color:#9aa0a6;letter-spacing:.1px;cursor:pointer}
 
-.serp-block{padding:15px 14px;border-top:1px solid #23252a}
-.serp-top{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.serp-block{padding:15px clamp(12px,3.5vw,14px);border-top:1px solid #23252a}
+.serp-top{display:flex;align-items:center;gap:10px;margin-bottom:9px;min-width:0}
 .serp-icon{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px;display:grid;place-items:center;background:#25272d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .serp-icon svg{width:100%;height:100%;display:block}
 .serp-site{min-width:0;flex:1}
 .serp-sitename{font-size:14px;color:#e8eaed;line-height:1.25;font-weight:400}
 .serp-url{font-size:12px;font-weight:400;color:#bdc1c6;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .serp-dots{color:#9aa0a6;font-size:18px;font-weight:400;letter-spacing:1px;padding:0 4px;line-height:1}
-.serp-title{font-size:20px;line-height:1.3;color:#8ab4f8;text-decoration:none;display:block;margin-bottom:8px;font-weight:400}
+.serp-title{font-size:clamp(17px,4.8vw,20px);line-height:1.3;color:#8ab4f8;text-decoration:none;display:block;margin-bottom:8px;font-weight:400;overflow-wrap:anywhere}
 .serp-snippet{font-size:14px;font-weight:400;line-height:1.54;color:#bdc1c6;margin:0}
-.serp-row-with-thumb{display:flex;align-items:flex-start;gap:14px}
-.serp-thumb-box{width:96px;height:96px;border-radius:12px;background:#ffffff;flex:0 0 96px;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.serp-row-with-thumb{display:flex;align-items:flex-start;gap:12px}
+.serp-thumb-box{width:clamp(76px,22vw,96px);height:clamp(76px,22vw,96px);border-radius:12px;background:#ffffff;flex:0 0 auto;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .serp-thumb-box svg{width:100%;height:100%;display:block}
 .serp-rating{font-size:13px;font-weight:400;color:#9aa0a6;margin-top:8px;line-height:1.4}
 .serp-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px}
 .serp-chips::-webkit-scrollbar{display:none}
-.serp-subchip{flex:0 0 auto;padding:9px 15px;border-radius:999px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:13px;font-weight:400;white-space:nowrap;cursor:pointer}
+.serp-subchip{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:1px solid #35383e;background:#1f2024;color:#e8eaed;font-size:13px;font-weight:400;white-space:nowrap;cursor:pointer}
 
-.ai-overview{padding:15px 14px 12px;border-top:1px solid #23252a}
+.ai-overview{padding:15px clamp(12px,3.5vw,14px) 12px;border-top:1px solid #23252a}
 .ai-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .ai-title-wrap{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:400;color:#e8eaed}
 .ai-audio{width:34px;height:34px;border-radius:50%;background:#26282e;display:grid;place-items:center;color:#e8eaed;cursor:pointer}
@@ -90,26 +91,26 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
 .ai-more{margin-top:8px}
 .ai-collapsible.collapsed{display:none}
 
-.prod-section{padding:15px 14px 18px;border-top:1px solid #23252a}
+.prod-section{padding:15px clamp(12px,3.5vw,14px) 18px;border-top:1px solid #23252a}
 .prod-heading{font-size:20px;font-weight:400;color:#e8eaed;margin:0 0 12px}
-.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.prod-card{border:1px solid #30333a;border-radius:16px;overflow:hidden;background:#1c1d22;display:flex;flex-direction:column}
-.prod-img{height:168px;background:#ffffff;display:grid;place-items:center;overflow:hidden}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+.prod-card{border:1px solid #30333a;border-radius:16px;overflow:hidden;background:#1c1d22;display:flex;flex-direction:column;min-width:0}
+.prod-img{height:clamp(132px,38vw,168px);background:#ffffff;display:grid;place-items:center;overflow:hidden}
 .prod-img svg{width:100%;height:100%;display:block}
 .prod-body{padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-.prod-title{font-size:14px;line-height:1.35;color:#e8eaed;font-weight:400}
+.prod-title{font-size:13.5px;line-height:1.35;color:#e8eaed;font-weight:400}
 .prod-price{font-size:15px;font-weight:500;color:#e8eaed;margin-top:2px}
 .prod-strike{text-decoration:line-through;color:#9aa0a6;font-weight:400;margin-left:3px}
 .prod-store{font-size:12px;font-weight:400;color:#bdc1c6;display:flex;align-items:flex-start;gap:7px;margin-top:6px;line-height:1.3}
 .store-badge{width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;font-size:11px;font-weight:500;flex:0 0 18px;margin-top:1px}
 
-.img-pack{padding:15px 14px 18px;border-top:1px solid #23252a}
+.img-pack{padding:15px clamp(12px,3.5vw,14px) 18px;border-top:1px solid #23252a}
 .img-pack-head{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:400;color:#e8eaed;margin-bottom:12px;cursor:pointer;user-select:none}
 .img-pack-head svg{transition:transform .2s}
-.img-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.img-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
 .img-grid-2.collapsed{display:none}
-.img-tile-wrap{display:flex;flex-direction:column;gap:6px}
-.img-tile{height:212px;border-radius:16px;background:#e4e6ea;overflow:hidden;display:grid;place-items:center}
+.img-tile-wrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.img-tile{height:clamp(160px,46vw,212px);border-radius:16px;background:#e4e6ea;overflow:hidden;display:grid;place-items:center}
 .img-tile svg{width:100%;height:100%;display:block}
 .img-cap-title{font-size:13px;font-weight:400;line-height:1.35;color:#e8eaed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .img-cap-sub{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:400;color:#9aa0a6}
@@ -117,7 +118,7 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
 .img-cap-left span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .more-imgs-btn{margin-top:14px}
 
-.pas-section{padding:16px 14px;border-top:1px solid #23252a}
+.pas-section{padding:16px clamp(12px,3.5vw,14px);border-top:1px solid #23252a}
 .pas-title{font-size:20px;font-weight:400;color:#e8eaed;margin:0 0 10px}
 .pas-item{display:flex;align-items:center;justify-content:space-between;padding:15px 2px;border-bottom:1px solid #25272d;font-size:16px;font-weight:400;color:#e8eaed;cursor:pointer}
 .pas-item strong{font-weight:500}
@@ -125,7 +126,7 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
 .extra-results{display:none}
 .extra-results.open{display:block}
 
-.footer-meta{padding:16px 14px 22px;border-top:1px solid #23252a;text-align:center;color:#9aa0a6;font-size:13px;font-weight:400}
+.footer-meta{padding:16px clamp(12px,3.5vw,14px) 22px;border-top:1px solid #23252a;text-align:center;color:#9aa0a6;font-size:13px;font-weight:400}
 .footer-meta .links{margin-bottom:14px}
 .footer-meta a{color:#8ab4f8;text-decoration:none}
 .footer-meta .country{font-size:15px;color:#bdc1c6;margin-bottom:12px}
@@ -133,10 +134,10 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
 .loc-dot{width:8px;height:8px;border-radius:50%;background:#4285f4;display:inline-block}
 .footer-meta .feedback-link{margin-top:16px;font-size:12px;color:#9aa0a6;cursor:pointer}
 
-/* Account Sheet Overlay (3rd pic) */
+/* Account Sheet Overlay */
 .acct-sheet{position:fixed;inset:0;z-index:50;background:#1e1f24;color:#e8eaed;display:none;justify-content:center;overflow-y:auto}
 .acct-sheet.open{display:flex}
-.acct-inner{width:100%;max-width:414px;min-height:100vh;background:#1e1f24;padding:14px 16px 32px}
+.acct-inner{width:100%;max-width:100vw;min-height:100dvh;background:#1e1f24;padding:max(14px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
 .acct-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .acct-close{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#e8eaed;cursor:pointer;user-select:none}
 .acct-top-actions{display:flex;align-items:center;gap:8px;background:#2b2c32;padding:5px 10px;border-radius:999px}
@@ -145,9 +146,8 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
 .acct-ava-wrap{position:relative;width:82px;height:82px;margin-bottom:12px}
 .acct-ava{width:82px;height:82px;border-radius:50%;background:#ef6c00;color:#fff;font-size:40px;font-weight:400;display:grid;place-items:center}
 .acct-edit-badge{position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;background:#2b2c32;border:2px solid #1e1f24;color:#e8eaed;display:grid;place-items:center;font-size:13px}
-.acct-name{font-size:22px;font-weight:400;color:#e8eaed;line-height:1.25}
-.acct-email{font-size:14px;color:#c4c7c5;margin-top:4px;display:inline-flex;align-items:center;gap:6px}
-.acct-pill-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.acct-email{font-size:14px;color:#c4c7c5;margin-top:4px;display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.acct-pill-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
 .acct-pill-btn{height:44px;border-radius:999px;border:1px solid #444746;background:transparent;color:#e8eaed;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .acct-promo-card{background:#2b2c32;border-radius:20px;padding:18px;margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 .acct-promo-title{font-size:18px;font-weight:500;color:#e8eaed;margin:0 0 6px}
@@ -184,11 +184,10 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       <input class="query" id="searchQuery" name="q" type="text" value="spinner" aria-label="Search query" style="background:transparent;border:none;outline:none;width:100%">
       <span class="cross" id="clearQueryBtn" title="Reset query">×</span>
       <span style="height:28px;border-left:2px solid #555"></span>
-      <span class="avatar" id="avatarBtn" title="Account">R</span>
+      <span class="avatar" id="avatarBtn" title="Account">M</span>
     </form>
   </div>
 
-  <!-- Filter chips row moved up -->
   <div class="filter-row" aria-label="Search filters">
     <button class="filter-btn" type="button" aria-label="Filters">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -237,7 +236,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
   <div class="cards" id="cards"></div>
 
   <div class="below-feed" id="belowFeed">
-    <!-- Show less pill button -->
     <div class="show-less-wrap">
       <button class="pill-btn" id="toggleOverviewBtn" type="button">
         <span>Show less</span>
@@ -246,7 +244,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       <div class="feedback-align">Feedback</div>
     </div>
 
-    <!-- SpinTheWheel SERP result -->
     <div class="serp-block">
       <div class="serp-top">
         <div class="serp-icon">
@@ -271,7 +268,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       <p class="serp-snippet">Spin the Wheel is a free random picker that lets you create, save and spin one or multiple custom wheels on one page. Add your own entries, apply themes and ...</p>
     </div>
 
-    <!-- AI Overview block -->
     <div class="ai-overview" id="aiOverviewBox">
       <div class="ai-header">
         <div class="ai-title-wrap">
@@ -322,11 +318,9 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       </div>
     </div>
 
-    <!-- Popular products carousel/grid -->
     <div class="prod-section">
       <h3 class="prod-heading">Popular products</h3>
       <div class="prod-grid">
-        <!-- 1. King Krab Fidget Spinner -->
         <div class="prod-card">
           <div class="prod-img">
             <svg viewBox="0 0 200 185">
@@ -354,7 +348,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
           </div>
         </div>
 
-        <!-- 2. Parshvgroups Metal Spinner Big -->
         <div class="prod-card">
           <div class="prod-img">
             <svg viewBox="0 0 200 185">
@@ -386,7 +379,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
           </div>
         </div>
 
-        <!-- 3. Mozu Bazaar Shield Spinner -->
         <div class="prod-card">
           <div class="prod-img">
             <svg viewBox="0 0 200 185">
@@ -414,7 +406,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
           </div>
         </div>
 
-        <!-- 4. Brand Home Premium Metal Fidget Spinner -->
         <div class="prod-card">
           <div class="prod-img">
             <svg viewBox="0 0 200 185">
@@ -436,7 +427,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       </div>
     </div>
 
-    <!-- Shiken result -->
     <div class="serp-block">
       <div class="serp-top">
         <div class="serp-icon" style="background:#6e65e8;color:#fff;font-weight:500;font-size:18px">S</div>
@@ -450,7 +440,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       <p class="serp-snippet">Spin a free random name picker wheel. Paste your list of names, spin the wheel, and get a fair winner — great for classrooms, raffles and quiz games.</p>
     </div>
 
-    <!-- Spinningwheel.io result -->
     <div class="serp-block">
       <div class="serp-top">
         <div class="serp-icon">
@@ -472,7 +461,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       <a class="serp-title" href="#belowFeed">Spin The Wheel – Free Online Random</a>
     </div>
 
-    <!-- SpinnPick result -->
     <div class="serp-block">
       <div class="serp-top">
         <div class="serp-icon" style="background:#f4511e;color:#fff;font-weight:500;font-size:17px">◎</div>
@@ -486,7 +474,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       <p class="serp-snippet">SpinnPick is a free, customizable wheel spinner that works instantly in any web browser. Spins use your browser's cryptographic random number generator, so ...</p>
     </div>
 
-    <!-- Images section -->
     <div class="img-pack">
       <div class="img-pack-head" id="imgPackHead">
         <span>Images</span>
@@ -543,7 +530,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       </div>
     </div>
 
-    <!-- Wikipedia result -->
     <div class="serp-block">
       <div class="serp-top">
         <div class="serp-icon" style="background:#fff;color:#111;font-family:Georgia,serif;font-weight:500;font-size:20px">W</div>
@@ -566,7 +552,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       </div>
     </div>
 
-    <!-- Flipkart result -->
     <div class="serp-block">
       <div class="serp-top">
         <div class="serp-icon" style="background:#ffe500;color:#2874f0;font-weight:500;font-size:18px">f</div>
@@ -597,7 +582,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       </div>
     </div>
 
-    <!-- Picker Wheel result -->
     <div class="serp-block">
       <div class="serp-top">
         <div class="serp-icon">
@@ -623,7 +607,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       </div>
     </div>
 
-    <!-- People also search for -->
     <div class="pas-section">
       <h3 class="pas-title">People also search for</h3>
       <div class="pas-item"><span>Spinner <strong>wheel</strong></span><span>🔍</span></div>
@@ -637,7 +620,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       <div class="pas-item"><span><strong>Random name</strong> wheel</span><span>🔍</span></div>
     </div>
 
-    <!-- Extra results unlocked via More search results button -->
     <div class="extra-results" id="extraResults">
       <div class="serp-block">
         <div class="serp-top">
@@ -674,7 +656,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
       </button>
     </div>
 
-    <!-- Footer -->
     <div class="footer-meta">
       <div class="links">Results are personalised - <a href="#belowFeed">Try without personalisation</a></div>
       <div class="country">India</div>
@@ -685,7 +666,6 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
   </div>
 </div>
 
-<!-- Account Sheet Modal -->
 <div class="acct-sheet" id="acctSheet" aria-hidden="true">
   <div class="acct-inner">
     <div class="acct-topbar">
@@ -706,10 +686,9 @@ body{margin:0;background:#18191e;color:#e8e8ed;font-family:-apple-system,BlinkMa
 
     <div class="acct-profile-box">
       <div class="acct-ava-wrap">
-        <div class="acct-ava">R</div>
+        <div class="acct-ava">M</div>
         <div class="acct-edit-badge">✎</div>
       </div>
-      <div class="acct-name">Rahul Sk</div>
       <div class="acct-email">4atagsuz8w@gmail.com <span style="font-size:12px">⌄</span></div>
     </div>
 
@@ -813,21 +792,25 @@ for(let n=2;n<=20;n++){const opt=document.createElement('option');opt.value=Stri
 const layout6=[4,5,6,1,2,3];
 const layout8=[4,5,6,1,2,3,7,8];
 const seq=[3,1,4,5,6,2,1,4];
-const BASE_SPIN_SPEED=1296*1.2;
+const BASE_SPIN_SPEED=1296*1.2*0.85;
 
 let slices=6;
 let metalActive=false;
 let seqPos=0;
-let lockedTargetIdx=null;
 let isFidget=false;
 let rotation=0;
 let spinning=false;
 let braking=false;
+let inertiaActive=false;
+let angularVelocity=0;
+let lastMoveAngle=0;
+let lastMoveTime=0;
 let speedBoost=1;
 let last=0;
 let brakeStart=0;
 let brakeFrom=0;
 let brakeTo=0;
+let lastBrakeRotation=0;
 let targetIdx=0;
 let dragging=false;
 let dragMoved=false;
@@ -835,6 +818,10 @@ let dragDeltaTotal=0;
 let lastPointerAngle=0;
 let startX=0;
 let startY=0;
+let spinPointerId=null;
+let spinDownX=0;
+let spinDownY=0;
+let spinMoved=false;
 let suppressClick=false;
 let idleTimer=null;
 let blinkTimer=null;
@@ -848,8 +835,28 @@ function mod360(deg){
   return ((deg%360)+360)%360;
 }
 
+function uniformRandomFloat(){
+  if(window.crypto&&crypto.getRandomValues){
+    const arr=new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0]/4294967296;
+  }
+  return Math.random();
+}
+
+function uniformRandomInt(maxExclusive){
+  if(maxExclusive<=1)return 0;
+  if(window.crypto&&crypto.getRandomValues){
+    const limit=Math.floor(4294967296/maxExclusive)*maxExclusive;
+    const arr=new Uint32Array(1);
+    do{crypto.getRandomValues(arr);}while(arr[0]>=limit);
+    return arr[0]%maxExclusive;
+  }
+  return Math.floor(Math.random()*maxExclusive);
+}
+
 function hasSequence(){
-  return metalActive&&(slices===6||slices===8);
+  return metalActive&&!isFidget&&(slices===6||slices===8);
 }
 
 function getSliceNumber(idx){
@@ -916,14 +923,6 @@ function flashResult(idx){
   const winLabel=labels[idx];
   if(winLabel)winLabel.classList.add('win');
 
-  if(hasSequence()){
-    const nextNum=seq[seqPos];
-    seqPos=(seqPos+1)%seq.length;
-    lockedTargetIdx=getSliceIndexForNumber(nextNum);
-  }else{
-    lockedTargetIdx=null;
-  }
-
   let useWhite=true;
   const deg=360/slices,half=deg/2,start=idx*deg,end=(idx+1)*deg;
   const paintSlice=()=>{
@@ -946,29 +945,35 @@ function flashResult(idx){
 
 function resolveTargetIndex(){
   if(hasSequence()){
-    if(lockedTargetIdx===null){
-      const firstNum=seq[seqPos];
-      seqPos=(seqPos+1)%seq.length;
-      lockedTargetIdx=getSliceIndexForNumber(firstNum);
-    }
-    return lockedTargetIdx;
+    const nextNum=seq[seqPos];
+    seqPos=(seqPos+1)%seq.length;
+    return getSliceIndexForNumber(nextNum);
   }
-  return Math.floor(Math.random()*slices);
+  return uniformRandomInt(slices);
 }
 
 function getRandomSpotWithinSlice(idx,deg){
-  const pct=0.05+Math.random()*0.90;
+  const pct=0.08+uniformRandomFloat()*0.84;
   const sliceStartFromCenter=-deg/2;
   const angleInsideSlice=sliceStartFromCenter+pct*deg;
   return mod360(360-(idx*deg+angleInsideSlice));
 }
 
-function startBrake(directionSign=1){
+function getCurrentPointerSlice(){
+  const deg=360/slices;
+  const landed=mod360(360-mod360(rotation));
+  return Math.floor(mod360(landed+deg/2)/deg)%slices;
+}
+
+function startBrake(directionSign=1,extraTurnsOverride=null){
   if(braking)return;
+  inertiaActive=false;
+  angularVelocity=0;
   spinning=true;
   braking=true;
   brakeStart=performance.now();
   brakeFrom=rotation;
+  lastBrakeRotation=rotation;
   last=0;
 
   const deg=360/slices;
@@ -976,7 +981,9 @@ function startBrake(directionSign=1){
 
   const desiredSpot=getRandomSpotWithinSlice(targetIdx,deg);
   const currentMod=mod360(brakeFrom);
-  const extraTurns=Math.max(5,Math.min(12,Math.round(5*speedBoost)));
+  const extraTurns=extraTurnsOverride!==null
+    ?extraTurnsOverride
+    :Math.max(5,Math.min(12,Math.round(5*speedBoost)));
 
   if(directionSign>=0){
     const forwardDelta=mod360(desiredSpot-currentMod);
@@ -991,6 +998,32 @@ function startBrake(directionSign=1){
   }
 }
 
+function startInertia(initialVel){
+  const boosted=initialVel*1.85;
+  const clamped=Math.max(-4600,Math.min(4600,boosted));
+  if(Math.abs(clamped)<60){
+    angularVelocity=0;
+    inertiaActive=false;
+    spinning=false;
+    braking=false;
+    if(hasSequence()){
+      startBrake(initialVel>=0?1:-1,2);
+      return;
+    }
+    targetIdx=getCurrentPointerSlice();
+    flashResult(targetIdx);
+    return;
+  }
+  angularVelocity=clamped;
+  inertiaActive=true;
+  braking=false;
+  spinning=true;
+  last=0;
+  if(!rafId){
+    rafId=requestAnimationFrame(frame);
+  }
+}
+
 function frame(now){
   rafId=null;
   if(!spinning)return;
@@ -999,9 +1032,13 @@ function frame(now){
   last=now;
 
   if(braking){
-    const t=Math.min(1,(now-brakeStart)/1850);
+    const t=Math.min(1,(now-brakeStart)/2130);
     const eased=1-Math.pow(1-t,3.4);
-    rotation=brakeFrom+(brakeTo-brakeFrom)*eased;
+    const nextRot=brakeFrom+(brakeTo-brakeFrom)*eased;
+    rotation=brakeTo>=brakeFrom
+      ?Math.max(lastBrakeRotation,nextRot)
+      :Math.min(lastBrakeRotation,nextRot);
+    lastBrakeRotation=rotation;
     render();
     if(t>=1){
       rotation=brakeTo;
@@ -1009,6 +1046,24 @@ function frame(now){
       render();
       spinning=false;
       braking=false;
+      flashResult(targetIdx);
+      return;
+    }
+  }else if(inertiaActive){
+    rotation+=angularVelocity*dt;
+    angularVelocity*=Math.pow(0.42,dt);
+    render();
+    if(hasSequence()&&Math.abs(angularVelocity)<520){
+      const dirSign=angularVelocity>=0?1:-1;
+      const turns=Math.max(2,Math.min(5,Math.round(Math.abs(angularVelocity)/420)));
+      startBrake(dirSign,turns);
+      return;
+    }
+    if(Math.abs(angularVelocity)<18){
+      inertiaActive=false;
+      spinning=false;
+      angularVelocity=0;
+      targetIdx=getCurrentPointerSlice();
       flashResult(targetIdx);
       return;
     }
@@ -1020,21 +1075,24 @@ function frame(now){
 }
 
 function spin(){
-  const alreadySpinning=(spinning&&!braking);
+  const alreadySpinning=spinning;
   if(alreadySpinning){
-    speedBoost=Math.min(3,Number((speedBoost*1.1).toFixed(4)));
+    speedBoost=Math.min(3.5,Number((speedBoost*1.15).toFixed(4)));
   }else{
     speedBoost=1;
   }
   clearTimeout(idleTimer);
   clearResultEffect();
+  inertiaActive=false;
+  angularVelocity=0;
   braking=false;
   spinning=true;
   last=0;
   if(!rafId){
     rafId=requestAnimationFrame(frame);
   }
-  idleTimer=setTimeout(()=>startBrake(1),1150);
+  const brakeDelay=Math.min(1900,1150+Math.round((speedBoost-1)*450));
+  idleTimer=setTimeout(()=>startBrake(1),brakeDelay);
 }
 
 function pointerAngle(e){
@@ -1052,6 +1110,8 @@ wheel.addEventListener('pointerdown',e=>{
   }
   spinning=false;
   braking=false;
+  inertiaActive=false;
+  angularVelocity=0;
   speedBoost=1;
   dragging=true;
   dragMoved=false;
@@ -1059,20 +1119,39 @@ wheel.addEventListener('pointerdown',e=>{
   startX=e.clientX;
   startY=e.clientY;
   lastPointerAngle=pointerAngle(e);
+  lastMoveAngle=lastPointerAngle;
+  lastMoveTime=performance.now();
   wheel.setPointerCapture(e.pointerId);
 });
 
 wheel.addEventListener('pointermove',e=>{
   if(!dragging)return;
   const dx=e.clientX-startX,dy=e.clientY-startY;
-  if(Math.hypot(dx,dy)>4)dragMoved=true;
+  if(!dragMoved&&Math.hypot(dx,dy)>8){
+    dragMoved=true;
+    lastPointerAngle=pointerAngle(e);
+    lastMoveAngle=lastPointerAngle;
+    lastMoveTime=performance.now();
+    return;
+  }
   if(!dragMoved)return;
-  let d=pointerAngle(e)-lastPointerAngle;
+  const now=performance.now();
+  const currentAngle=pointerAngle(e);
+  let d=currentAngle-lastPointerAngle;
   if(d>180)d-=360;
   if(d<-180)d+=360;
+
+  const dtSec=Math.max(0.008,(now-lastMoveTime)/1000);
+  let stepD=currentAngle-lastMoveAngle;
+  if(stepD>180)stepD-=360;
+  if(stepD<-180)stepD+=360;
+  angularVelocity=stepD/dtSec;
+
   dragDeltaTotal+=d;
   rotation+=d;
-  lastPointerAngle=pointerAngle(e);
+  lastPointerAngle=currentAngle;
+  lastMoveAngle=currentAngle;
+  lastMoveTime=now;
   render();
 });
 
@@ -1081,24 +1160,66 @@ function finishDrag(){
   dragging=false;
   if(dragMoved){
     suppressClick=true;
-    const dirSign=dragDeltaTotal>=0?1:-1;
-    startBrake(dirSign);
-    setTimeout(()=>{suppressClick=false;},350);
+    const sinceLastMove=(performance.now()-lastMoveTime)/1000;
+    const releaseVel=sinceLastMove>0.18?0:angularVelocity;
+    startInertia(releaseVel);
+    setTimeout(()=>{suppressClick=false;},250);
   }
 }
 
 wheel.addEventListener('pointerup',finishDrag);
 wheel.addEventListener('pointercancel',finishDrag);
-wheel.addEventListener('click',()=>{if(!suppressClick)spin()});
-spinButton.addEventListener('click',spin);
+
+spinButton.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  spinPointerId=e.pointerId;
+  spinDownX=e.clientX;
+  spinDownY=e.clientY;
+  spinMoved=false;
+});
+
+spinButton.addEventListener('pointermove',e=>{
+  if(spinPointerId!==e.pointerId)return;
+  if(Math.hypot(e.clientX-spinDownX,e.clientY-spinDownY)>10){
+    spinMoved=true;
+  }
+});
+
+spinButton.addEventListener('pointerup',e=>{
+  if(spinPointerId!==e.pointerId)return;
+  const validTap=!spinMoved&&Math.hypot(e.clientX-spinDownX,e.clientY-spinDownY)<=10;
+  spinPointerId=null;
+  spinMoved=false;
+  if(validTap){
+    suppressClick=true;
+    spin();
+    setTimeout(()=>{suppressClick=false;},120);
+  }
+});
+
+spinButton.addEventListener('pointercancel',()=>{
+  spinPointerId=null;
+  spinMoved=false;
+});
+
+spinButton.addEventListener('click',e=>{
+  if(suppressClick){
+    e.preventDefault();
+    return;
+  }
+  if(e.detail>0){
+    spin();
+  }
+});
 
 sizeEl.addEventListener('change',e=>{
   slices=Number(e.target.value);
   seqPos=0;
-  lockedTargetIdx=null;
   rotation=0;
   spinning=false;
   braking=false;
+  inertiaActive=false;
+  angularVelocity=0;
   speedBoost=1;
   if(rafId){
     cancelAnimationFrame(rafId);
@@ -1220,17 +1341,14 @@ document.querySelectorAll('.filter-row .pill-chip').forEach(chip=>{
       metalActive=!wasActive;
       if(metalActive)chip.classList.add('active');
       seqPos=0;
-      lockedTargetIdx=null;
     }else{
       metalActive=false;
       seqPos=0;
-      lockedTargetIdx=null;
       chip.classList.add('active');
     }
   });
 });
 
-// Toggle AI Overview body ("Show less" / "Show AI Overview")
 const toggleOverviewBtn=document.getElementById('toggleOverviewBtn');
 const toggleOverviewIcon=document.getElementById('toggleOverviewIcon');
 const aiOverviewBody=document.getElementById('aiOverviewBody');
@@ -1244,7 +1362,6 @@ if(toggleOverviewBtn&&aiOverviewBody){
   });
 }
 
-// Toggle extra AI Overview bullets ("Show more" / "Show less")
 const showMoreAiBtn=document.getElementById('showMoreAiBtn');
 const showMoreAiIcon=document.getElementById('showMoreAiIcon');
 const aiExtraBullets=document.getElementById('aiExtraBullets');
@@ -1259,7 +1376,6 @@ if(showMoreAiBtn&&aiExtraBullets){
   });
 }
 
-// Toggle Images section collapse
 const imgPackHead=document.getElementById('imgPackHead');
 const imgPackIcon=document.getElementById('imgPackIcon');
 const imgGrid2=document.getElementById('imgGrid2');
@@ -1272,7 +1388,6 @@ if(imgPackHead&&imgGrid2){
   });
 }
 
-// Update search query bar from "People also search for" or subchips
 const queryEl=document.getElementById('searchQuery');
 const clearQueryBtn=document.getElementById('clearQueryBtn');
 function applySearchQuery(text){
@@ -1298,7 +1413,6 @@ if(clearQueryBtn&&queryEl){
   });
 }
 
-// Account sheet toggle from top "R" avatar
 const avatarBtn=document.getElementById('avatarBtn');
 const acctSheet=document.getElementById('acctSheet');
 const acctCloseBtn=document.getElementById('acctCloseBtn');
